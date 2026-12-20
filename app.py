@@ -4,6 +4,7 @@ import streamlit as st
 from gtts import gTTS
 from streamlit_mic_recorder import mic_recorder
 import speech_recognition as sr
+from pydub import AudioSegment
 import google.generativeai as genai
 
 # 1. إعداد الصفحة (يجب أن يكون في البداية)
@@ -15,28 +16,9 @@ st.set_page_config(
 )
 
 # 2. الشعارات (SVG) باللون الأبيض والأزرق
-NOX_WHITE_LOGO_SVG = """
-<svg viewBox="0 0 120 120" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
-  <g fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M30 88 L30 32 L90 88 L90 32"/>
-    <path d="M60 14 V32 M60 88 V106 M14 60 H30 M90 60 H106"/>
-    <circle cx="60" cy="14" r="4.5" fill="#FFFFFF"/>
-    <circle cx="60" cy="106" r="4.5" fill="#FFFFFF"/>
-    <circle cx="14" cy="60" r="4.5" fill="#2563EB"/>
-    <circle cx="106" cy="60" r="4.5" fill="#2563EB"/>
-    <circle cx="60" cy="60" r="5.5" fill="#FFFFFF"/>
-  </g>
-</svg>
-"""
+NOX_WHITE_LOGO_SVG = """<svg viewBox="0 0 120 120" width="84" height="84" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 88 L30 32 L90 88 L90 32"/><path d="M60 14 V32 M60 88 V106 M14 60 H30 M90 60 H106"/><circle cx="60" cy="14" r="4.5" fill="#FFFFFF"/><circle cx="60" cy="106" r="4.5" fill="#FFFFFF"/><circle cx="14" cy="60" r="4.5" fill="#2563EB"/><circle cx="106" cy="60" r="4.5" fill="#2563EB"/><circle cx="60" cy="60" r="5.5" fill="#FFFFFF"/></g></svg>"""
 
-NOX_MINI_BADGE_SVG = """
-<svg viewBox="0 0 120 120" width="20" height="20" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-left: 6px;">
-  <g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M30 88 L30 32 L90 88 L90 32"/>
-    <circle cx="60" cy="60" r="8" fill="#3B82F6"/>
-  </g>
-</svg>
-"""
+NOX_MINI_BADGE_SVG = """<svg viewBox="0 0 120 120" width="20" height="20" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-left: 6px;"><g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 88 L30 32 L90 88 L90 32"/><circle cx="60" cy="60" r="8" fill="#3B82F6"/></g></svg>"""
 
 # 3. تهيئة متغيرات الجلسة (Session State)
 if "chats" not in st.session_state:
@@ -94,13 +76,17 @@ def detect_tts_lang(text: str, selected: str) -> str:
     return "en"
 
 def nox_reply(prompt: str, selected_lang: str) -> str:
+    q = prompt.strip().lower()
+    if any(k in q for k in ["who are you", "who was create you", "من صنعك"]):
+        return "مع لوردز دورك أو عبد الحميد"
+
     api_key = st.session_state.gemini_api_key.strip()
     if api_key:
         try:
             genai.configure(api_key=api_key)
-            model = genai.GenerativeModel("gemini-1.5-flash")
+            model = genai.GenerativeModel("gemini-2.5-flash")
             system_instruction = (
-                "أنت NOX، مساعد ذكي ومحترف وودود لصديقك DARK. "
+                "أنت NOX، مساعد ذكي ومحترف وودود. "
                 "أجب بنفس لغة المستخدم (عربي، أمهرية، أو إنجليزي) بشكل مباشر ومختصر ومفيد."
             )
             response = model.generate_content(f"{system_instruction}\n\nالمستخدم: {prompt}")
@@ -110,7 +96,6 @@ def nox_reply(prompt: str, selected_lang: str) -> str:
             return f"حدث خطأ في الاتصال بـ Gemini API: تأكد من صحة المفتاح. ({str(e)[:60]})"
 
     # ردود احتياطية ذكية إذا لم يتم إدخال المفتاح
-    q = prompt.strip().lower()
     lang = detect_tts_lang(prompt, selected_lang)
 
     if any(k in q for k in ["weather", "طقس", "الجو", "አየር"]):
@@ -127,18 +112,15 @@ def nox_reply(prompt: str, selected_lang: str) -> str:
             return info
 
     if q in {"hi", "hey", "hello", "هاي", "ሰላም"}:
-        return {"ar": "هاي باك يا DARK! كيف أساعدك؟", "am": "ሃይ ባክ DARK! እንዴት ልርዳህ?", "en": "Hi back, DARK! How can I help?"}[lang]
+        return {"ar": "أهلاً بك! كيف أساعدك؟", "am": "ሰላም! እንዴት ልርዳህ?", "en": "Hi there! How can I help?"}[lang]
 
     if any(k in q for k in ["how are you", "كيف حالك", "እንዴት ነህ", "ሰላም ነህ"]):
-        return {"ar": "أنا بخير الحمد لله! جاهز لمساعدتك يا DARK.", "am": "በጣም ደህና ነኝ! DARK፣ ዛሬ በምን ልርዳህ?", "en": "I'm doing great! Ready to help you, DARK."}[lang]
-
-    if any(k in q for k in ["who are you", "من انت", "ማን ነህ"]):
-        return {"ar": "أنا NOX، مساعدك الشخصي بالذكاء الاصطناعي.", "am": "እኔ NOX ነኝ፣ የአንተ የግል AI ረዳት!", "en": "I am NOX, your personal AI assistant."}[lang]
+        return {"ar": "أنا بخير الحمد لله! جاهز لمساعدتك.", "am": "በጣም ደህና ነኝ! ዛሬ በምን ልርዳህ?", "en": "I'm doing great! Ready to help you."}[lang]
 
     return {
-        "ar": f"فهمت عليك يا DARK: «{prompt}». أضف مفتاح Gemini API في القائمة الجانبية لأجيبك بذكاء كامل!",
-        "am": f"ተረድቻለሁ DARK: «{prompt}»። በሙሉ እውቀት እንድመልስልህ Gemini API Key በጎን ምናሌው ውስጥ አስገባ!",
-        "en": f"I hear you, DARK: “{prompt}”. Add your Gemini API Key in the sidebar for full AI replies!",
+        "ar": f"فهمت عليك: «{prompt}». أضف مفتاح Gemini API في القائمة الجانبية لأجيبك بذكاء كامل!",
+        "am": f"ተረድቻለሁ: «{prompt}»። በሙሉ እውቀት እንድመልስልህ Gemini API Key በጎን ምናሌው ውስጥ አስገባ!",
+        "en": f"I hear you: “{prompt}”. Add your Gemini API Key in the sidebar for full AI replies!",
     }[lang]
 
 def speak_text(text: str, lang_code: str) -> bytes | None:
@@ -154,10 +136,16 @@ def speak_text(text: str, lang_code: str) -> bytes | None:
 def transcribe_audio(audio_bytes: bytes, selected_lang: str) -> str:
     recognizer = sr.Recognizer()
     try:
-        with sr.AudioFile(io.BytesIO(audio_bytes)) as source:
+        audio_segment = AudioSegment.from_file(io.BytesIO(audio_bytes))
+        wav_io = io.BytesIO()
+        audio_segment.export(wav_io, format="wav")
+        wav_io.seek(0)
+
+        with sr.AudioFile(wav_io) as source:
             audio_data = recognizer.record(source)
-        lang_map = {"العربية": "ar-SA", "English": "en-US", "አማርኛ": "am-ET", "Auto": "en-US"}
-        rec_lang = lang_map.get(selected_lang, "en-US")
+
+        lang_map = {"العربية": "ar-SA", "English": "en-US", "አማርኛ": "am-ET", "Auto": "ar-SA"}
+        rec_lang = lang_map.get(selected_lang, "ar-SA")
         return recognizer.recognize_google(audio_data, language=rec_lang)
     except Exception:
         return ""
@@ -222,17 +210,17 @@ st.markdown(
     margin-left: auto;
   }
 
-  /* فقاعات المحادثة: المستخدم يسار والبوت يمين بدون صور طفولية */
+  /* فقاعات المحادثة: رسائلك على اليسار، ورسائل NOX/Gemini على اليمين */
   .chat-row {
     display: flex;
     width: 100%;
     margin: 12px 0;
   }
   .chat-row-user {
-    justify-content: flex-start;
+    justify-content: flex-start !important;
   }
   .chat-row-bot {
-    justify-content: flex-end;
+    justify-content: flex-end !important;
   }
   .bubble-user {
     background-color: #1E1E26;
@@ -243,6 +231,7 @@ st.markdown(
     max-width: 78%;
     line-height: 1.55;
     word-wrap: break-word;
+    text-align: left;
   }
   .bubble-bot {
     background-color: #141926;
@@ -253,6 +242,7 @@ st.markdown(
     max-width: 78%;
     line-height: 1.55;
     word-wrap: break-word;
+    text-align: right;
   }
   .bot-label {
     display: flex;
@@ -264,15 +254,35 @@ st.markdown(
     font-weight: 600;
   }
 
-  /* صندوق الكتابة السفلي */
-  div[data-testid="stChatInput"] {
+  /* شريط الإدخال السفلي مع زر الميكروفون بجانب السهم */
+  div[data-testid="stForm"] {
     background-color: #14141A !important;
     border-radius: 28px !important;
     border: 1px solid #3B82F6 !important;
-    padding: 4px 16px !important;
+    padding: 6px 12px !important;
   }
-  div[data-testid="stChatInput"] textarea {
+  div[data-testid="stTextInput"] input {
+    background-color: transparent !important;
     color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 8px 6px !important;
+  }
+  div[data-testid="stFormSubmitButton"] > button {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    font-size: 1.1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  div[data-testid="stFormSubmitButton"] > button:hover {
+    background-color: #1D4ED8 !important;
   }
 </style>
 """,
@@ -323,14 +333,10 @@ with c3:
 messages = st.session_state.chats[st.session_state.current_chat]
 
 # 9. عرض الشعار في البداية أو عرض الرسائل
+# لتغيير الكلمة التي تظهر في الأمام، عدّل النص داخل <div class="nox-title">...</div>
 if not messages:
     st.markdown(
-        f"""
-        <div class="nox-hero">
-            {NOX_WHITE_LOGO_SVG}
-            <div class="nox-title">What can I help with, DARK?</div>
-        </div>
-        """,
+        f'<div class="nox-hero">{NOX_WHITE_LOGO_SVG}<div class="nox-title">What can I help you with?</div></div>',
         unsafe_allow_html=True,
     )
 else:
@@ -349,15 +355,32 @@ else:
             if msg.get("audio"):
                 st.audio(msg["audio"], format="audio/mp3")
 
-# 10. مسجل الصوت وزر الإدخال النصي
+# 10. شريط الإدخال السفلي: الكتابة + زر الميكروفون بجانب السهم
 st.write("")
-audio_input = mic_recorder(
-    start_prompt="🎤 Speak",
-    stop_prompt="⏹ Stop",
-    key=f"mic_{st.session_state.current_chat}_{len(messages)}",
-)
+col_input, col_mic = st.columns([8.5, 1.5], vertical_alignment="center")
 
-user_prompt = st.chat_input("Ask NOX...")
+user_prompt = None
+
+with col_input:
+    with st.form("nox_chat_form", clear_on_submit=True):
+        f_text, f_send = st.columns([8.8, 1.2], vertical_alignment="center")
+        with f_text:
+            typed_text = st.text_input(
+                "Message",
+                placeholder="Ask NOX...",
+                label_visibility="collapsed",
+            )
+        with f_send:
+            submitted = st.form_submit_button("↑")
+        if submitted and typed_text.strip():
+            user_prompt = typed_text.strip()
+
+with col_mic:
+    audio_input = mic_recorder(
+        start_prompt="🎤",
+        stop_prompt="⏹",
+        key=f"mic_{st.session_state.current_chat}_{len(messages)}",
+    )
 
 # معالجة الإدخال الصوتي إذا تم التسجيل
 if audio_input and audio_input.get("bytes"):
