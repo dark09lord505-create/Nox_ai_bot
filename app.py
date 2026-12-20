@@ -358,6 +358,157 @@ KNOWLEDGE_BASE = {
     "gemini": "Gemini عائلة نماذج ذكاء اصطناعي من Google.",
 }
 
+# البرومبتات السبعة الجديدة (المفاهيم، المقارنات، الخطوات، حل المشاكل، الصياغة، النصائح، الحدود)
+EXTRA_INTENTS = {
+    "definitions": {
+        "keywords": [
+            "ما معنى", "ما هو", "ما هي", "اشرح", "تعريف", "باختصار",
+            "what is", "define", "explain", "meaning of", "tldr",
+            "ምንድን ነው", "ትርጉሙ", "አብራራ"
+        ],
+        "replies": {
+            "ar": [
+                "اذكر المصطلح بدقة وسأعطيك خلاصته في سطرين، ثم مثالاً عملياً.",
+                "أعطني الكلمة أو المفهوم وسأشرحه لك بلغة بسيطة بعيداً عن التعقيد."
+            ],
+            "en": [
+                "Drop the term and I'll give you a two-line definition plus a quick example.",
+                "Name the concept and I'll break it down plainly without jargon."
+            ],
+            "am": [
+                "ቃሉን ይንገሩኝ እና በአጭሩ ከምሳሌ ጋር አብራራለሁ።",
+                "ጽንሰ ሐሳቡን ያስገቡና በቀላል ቋንቋ አቀርባለሁ።"
+            ],
+        },
+    },
+    "compare": {
+        "keywords": [
+            "الفرق بين", "ايهما افضل", "أيهما أفضل", "مقارنة", "قارن",
+            "difference between", "vs", "which is better", "compare",
+            "ልዩነቱ", "የትኛው ይሻላል", "አወዳድር"
+        ],
+        "replies": {
+            "ar": [
+                "للمقارنة العادلة نحتاج معياراً: السرعة، التكلفة، أم سهولة البداية؟ اكتب الطرفين وسأرتب الفروق.",
+                "كل خيار يناسب حالة مختلفة؛ اذكر الخيارين وهدفك لأعطيك ترجيحاً واضحاً."
+            ],
+            "en": [
+                "To compare fairly, tell me the two options and your main goal—speed, cost, or simplicity.",
+                "Share both sides and I'll lay out where each wins and where it falls short."
+            ],
+            "am": [
+                "ሁለቱን አማራጮች እና ዋና ዓላማዎን ይጻፉ፤ ልዩነቶቻቸውን በግልጽ አሳያለሁ።",
+                "ለትክክለኛ ንጽጽር ፍጥነትን፣ ዋጋን ወይም ቀላልነትን ይምረጡ።"
+            ],
+        },
+    },
+    "how_to": {
+        "keywords": [
+            "كيف ابدأ", "كيف أبدأ", "طريقة", "خطوات", "كيف اسوي", "كيف أعمل",
+            "how to", "steps to", "guide", "get started",
+            "እንዴት ልጀምር", "መንገድ", "ደረጃዎች"
+        ],
+        "replies": {
+            "ar": [
+                "أفضل بداية دائماً هي خطوة صغيرة قابلة للتنفيذ اليوم. ما الهدف تحديداً؟",
+                "اكتب لي ما تريد إنجازه وسأقسمه لك إلى 3 خطوات عملية."
+            ],
+            "en": [
+                "The best start is one small step you can finish today. What's the exact goal?",
+                "Tell me what you're building or solving and I'll turn it into 3 clear steps."
+            ],
+            "am": [
+                "ምርጥ መጀመሪያ ዛሬ የሚጠናቀቅ ትንሽ እርምጃ ነው። ዓላማዎ ምንድን ነው?",
+                "የሚፈልጉትን ይንገሩኝ እና በ3 ግልጽ ደረጃዎች እከፍለዋለሁ።"
+            ],
+        },
+    },
+    "troubleshoot": {
+        "keywords": [
+            "لا يعمل", "ما يشتغل", "مشكلة", "خطأ", "عطل", "فشل", "مساعدة",
+            "not working", "error", "bug", "issue", "fix", "broken",
+            "አይሰራም", "ችግር", "ስህተት", "እርዳታ"
+        ],
+        "replies": {
+            "ar": [
+                "الصق نص الخطأ أو صف ما حدث قبل التوقف مباشرة، وسنحصر السبب خطوة بخطوة.",
+                "حتى نحلها بسرعة: ماذا توقعت أن يحدث، وماذا ظهر فعلاً على الشاشة؟"
+            ],
+            "en": [
+                "Paste the exact error or describe what changed right before it broke, and we'll narrow it down.",
+                "To debug fast: what did you expect, and what actually happened?"
+            ],
+            "am": [
+                "ትክክለኛውን የስህተት መልዕክት ይለጥፉ ወይም ከመቆሙ በፊት ምን እንደተከሰተ ይንገሩኝ።",
+                "በፍጥነት ለመፍታት በማያ ገጹ ላይ ምን እንደታየ ይግለጹ።"
+            ],
+        },
+    },
+    "rewrite": {
+        "keywords": [
+            "لخص", "اختصر", "اعد صياغة", "أعد صياغة", "صحح", "رتب النص",
+            "summarize", "shorten", "rewrite", "paraphrase", "proofread",
+            "አጠቃልል", "አሳጥር", "እንደገና ጻፍ"
+        ],
+        "replies": {
+            "ar": [
+                "ضع النص هنا وحدد النبرة المطلوبة (رسمية، ودية، أو نقاط سريعة).",
+                "أرسل الفقرة وسأختصرها مع الحفاظ على المعنى الأساسي."
+            ],
+            "en": [
+                "Paste the text and pick a tone—formal, casual, or bullet points.",
+                "Send the draft and I'll tighten it without losing the core meaning."
+            ],
+            "am": [
+                "ጽሑፉን ያስገቡ እና ቃናውን ይምረጡ (መደበኛ፣ ወዳጃዊ ወይም አጭር ነጥቦች)።",
+                "ዋናውን ሀሳብ ሳይቀየር አሳጥሬ አቀርባለሁ።"
+            ],
+        },
+    },
+    "advice": {
+        "keywords": [
+            "ماذا تنصحني", "نصيحة", "رأيك", "اوافق", "أوافق", "اتركه", "استمر",
+            "advice", "recommend", "should i", "your take",
+            "ምክር", "ምን ትመክራለኛለህ", "አስተያየት"
+        ],
+        "replies": {
+            "ar": [
+                "الخلاصة تعتمد على تكلفتك لو أخطأت؛ ما أسوأ سيناريو وما أفضل نتيجة متوقعة؟",
+                "اذكر القيود (الوقت، الميزانية، الأولوية) وسأعطيك خياراً عملياً."
+            ],
+            "en": [
+                "Good advice depends on downside risk—what's the worst case and the upside?",
+                "Share your constraints (time, budget, priority) and I'll suggest a practical call."
+            ],
+            "am": [
+                "ምክሩ በአደጋው መጠን ይወሰናል፤ መጥፎው ሁኔታ ምንድን ነው?",
+                "ገደቦችዎን (ጊዜ፣ በጀት) ይንገሩኝ እና ተግባራዊ አማራጭ እሰጣለሁ።"
+            ],
+        },
+    },
+    "limits": {
+        "keywords": [
+            "هل انت متاكد", "هل أنت متأكد", "مصدر", "انترنت", "تخمين",
+            "are you sure", "source", "internet", "offline", "real time",
+            "እርግጠኛ ነህ", "ምንጭ", "ኢንተርኔት"
+        ],
+        "replies": {
+            "ar": [
+                "أعمل هنا بمنطق محلي وقواعد محددة دون الاعتماد على بحث مباشر، لذا لا أختلق أرقاماً أو أخباراً حالية.",
+                "إذا لم تكن المعلومة ضمن قواميسي المحلية فالأوضح أن أقول إنني لا أملك تأكيداً مباشراً."
+            ],
+            "en": [
+                "I run on local rules without live web search, so I won't fabricate current facts or numbers.",
+                "If something isn't covered locally, I'd rather say I can't verify it directly."
+            ],
+            "am": [
+                "ያለ ቀጥታ የኢንተርኔት ፍለጋ በአካባቢያዊ ህጎች ስለምሰራ የአሁን መረጃዎችን አልፈጥርም።",
+                "በአካባቢያዊ መዝገቤ ከሌለ በቀጥታ ማረጋገጥ እንደማልችል እገልጻለሁ።"
+            ],
+        },
+    },
+}
+
 # 5. الدوال المساعدة
 def get_available_model(api_key: str):
     genai.configure(api_key=api_key)
@@ -390,7 +541,7 @@ def detect_tts_lang(text: str, selected: str) -> str:
     return "en"
 
 def get_local_reply(user_text: str, lang: str) -> str | None:
-    """البحث في كل البرومبتات الخمسة أولاً قبل الاتصال بأي API"""
+    """البحث في كل البرومبتات (القديمة + الجديدة) مع إعطاء الأولوية للعبارات الأطول"""
     text = user_text.strip().lower()
     all_intents = {
         **IDENTITY_INTENTS,
@@ -398,12 +549,16 @@ def get_local_reply(user_text: str, lang: str) -> str | None:
         **PERSONALITY_INTENTS,
         **NATURE_INTENTS,
         **DAILY_INTENTS,
+        **EXTRA_INTENTS,
     }
+    matches = []
     for intent, data in all_intents.items():
         for kw in data["keywords"]:
             if kw in text:
-                replies = data["replies"].get(lang, data["replies"]["ar"])
-                return random.choice(replies)
+                matches.append((len(kw), data["replies"].get(lang, data["replies"]["ar"])))
+    if matches:
+        matches.sort(key=lambda x: x[0], reverse=True)
+        return random.choice(matches[0][1])
     for key, info in KNOWLEDGE_BASE.items():
         if key in text:
             return info
