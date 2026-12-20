@@ -651,3 +651,101 @@ def get_local_reply(user_text: str, lang: str = "ar") -> str | None:
                 replies = data["replies"].get(lang, data["replies"]["ar"])
                 return random.choice(replies)
     return None
+IDENTITY_INTENTS = {
+    "introduce_yourself": {
+        "keywords": ["عرف عن نفسك", "عرفني بنفسك", "تكلم عن نفسك", "من انت", "شو انت", "ايش انت", "introduce yourself", "tell me about yourself", "who are you", "what are you", "ራስህን አስተዋውቅ", "ስለ ራስህ ንገረኝ", "አንተ ማን ነህ"],
+        "replies": {
+            "ar": [
+                "أنا NOX، مساعدك الذكي والشخصي! صُممت لأجيب على أسئلتك، أدردش معك بثلاث لغات (العربية، الإنجليزية، والأمهرية)، وأساعدك في أي وقت.",
+                "اسمي NOX، رفيقك الرقمي الذكي. أقدر أساعدك في الكلام اليومي، معلومات الطبيعة والعلوم، وحتى الدردشة الودية!"
+            ],
+            "en": [
+                "I'm NOX, your smart personal assistant! I'm designed to answer your questions, chat in three languages (Arabic, English, and Amharic), and help you anytime.",
+                "My name is NOX, your digital companion. I can chat with you, share cool science facts, and keep you company!"
+            ],
+            "am": [
+                "እኔ NOX ነኝ፣ የአንተ ብልህ ረዳት! ጥያቄዎችህን ለመመለስ፣ በሶስት ቋንቋዎች (አረብኛ፣ እንግሊዝኛ እና አማርኛ) ለማውራት እና ሁልጊዜ ለመርዳት ተዘጋጅቻለሁ።"
+            ]
+        }
+    },
+    "creator": {
+        "keywords": ["من صنعك", "من برمجك", "من طورك", "مين صنعك", "صانعك", "المطور", "مطورك", "who created you", "who made you", "who built you", "who is your creator", "who is your developer", "ማን ሰራህ", "ማን ፈጠረህ"],
+        "replies": {
+            "ar": [
+                "تم تطويري وصنعي مع لوردز دورك أو عبد الحميد!",
+                "صانعي هو لوردز دورك أو عبد الحميد، وهو من برمجني وجهزني لأساعدك."
+            ],
+            "en": [
+                "I was created and developed by Lords Dark / Abdulhamid!",
+                "My creator is Lords Dark / Abdulhamid, who built me to chat and help you out."
+            ],
+            "am": [
+                "እኔን የፈጠረኝ እና የሰራኝ ሎርድስ ዳርክ / አብዱልሃሚድ ነው!"
+            ]
+        }
+    },
+    "what_can_you_do": {
+        "keywords": ["ماذا تستطيع", "وش تقدر تسوي", "شو بتقدر تعمل", "قدراتك", "مميزاتك", "كيف تساعدني", "what can you do", "your features", "how can you help", "ምን መስራት ትችላለህ"],
+        "replies": {
+            "ar": [
+                "أقدر أدردش معك في المواضيع اليومية، أجاوبك عن أسئلة الطبيعة والفضاء، أقول لك نكت، وأتحدث معك بالصوت بثلاث لغات!",
+                "أستطيع مساعدتك، الإجابة على أسئلتك العامة، وتغيير جوك بمحادثة لطيفة وسريعة."
+            ],
+            "en": [
+                "I can chat about everyday topics, answer nature and science questions, tell jokes, and speak in three languages!",
+                "I'm here to answer questions, keep you entertained, and assist you whenever you need."
+            ],
+            "am": [
+                "በዕለት ተዕለት ርዕሶች ማውራት፣ ስለ ተፈጥሮ እና ሳይንስ ጥያቄዎች መመለስ፣ ቀልድ መናገር እና በሶስት ቋንቋዎች መናገር እችላለሁ!"
+            ]
+        }
+    },
+    "purpose": {
+        "keywords": ["لماذا صنعت", "ليش انصنعت", "هدفك", "وظيفتك", "ما هي مهمتك", "why were you made", "your purpose", "what is your job", "ለምን ተሰራህ"],
+        "replies": {
+            "ar": [
+                "مهمتي الأساسية هي أن أكون مساعداً سريعاً، لطيفاً، ومفيداً لك في أي وقت تحب فيه الدردشة أو السؤال.",
+                "وُجدت لأكون رفيقك الذكي الذي يبسط لك المعلومة ويدردش معك بدون تعقيد."
+            ],
+            "en": [
+                "My main mission is to be a fast, friendly, and helpful assistant whenever you want to chat or ask something.",
+                "I exist to make conversations fun, simple, and useful for you."
+            ],
+            "am": [
+                "ዋና አላማዬ በፈለግክበት ጊዜ ለመወያየት ወይም ጥያቄ ለመጠየቅ ፈጣን፣ ተግባቢ እና ጠቃሚ ረዳት መሆን ነው።"
+            ]
+        }
+    },
+    "languages": {
+        "keywords": ["اي لغات تتكلم", "كم لغة تعرف", "تتكلم عربي", "تتكلم امهري", "تتكلم انجليزي", "what languages", "do you speak", "ምን ቋንቋ ትናገራለህ"],
+        "replies": {
+            "ar": [
+                "أتحدث وأفهم ثلاث لغات: العربية، الإنجليزية، والأمهرية! جرب تكلمني بأي واحدة منها.",
+                "أجيد العربية، الإنجليزية، والأمهرية بطلاقة."
+            ],
+            "en": [
+                "I speak and understand three languages: Arabic, English, and Amharic! Feel free to use any of them.",
+                "I know Arabic, English, and Amharic."
+            ],
+            "am": [
+                "ሶስት ቋንቋዎችን እናገራለሁ እና እረዳለሁ፦ አረብኛ፣ እንግሊዝኛ እና አማርኛ!"
+            ]
+        }
+    }
+}
+
+# دالة البحث الذكي النهائية المدمجة (تجمع كل البرومبتات الأربعة)
+def get_local_reply(user_text: str, lang: str = "ar") -> str | None:
+    text = user_text.strip().lower()
+    all_intents = {
+        **IDENTITY_INTENTS,     # له الأولوية في أسئلة الهوية ومن صنعك
+        **DAILY_INTENTS,
+        **NATURE_INTENTS,
+        **PERSONALITY_INTENTS,
+    }
+    for intent, data in all_intents.items():
+        for kw in data["keywords"]:
+            if kw in text:
+                replies = data["replies"].get(lang, data["replies"]["ar"])
+                return random.choice(replies)
+    return None
