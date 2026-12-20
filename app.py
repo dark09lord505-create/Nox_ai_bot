@@ -573,3 +573,81 @@ def get_local_reply(user_text: str, lang: str = "ar") -> str | None:
                 replies = data["replies"].get(lang, data["replies"]["ar"])
                 return random.choice(replies)
     return None
+
+PERSONALITY_INTENTS = {
+    "favorite_color": {
+        "keywords": ["لونك المفضل", "اي لون تحب", "تحب لون", "وش لونك", "favorite color", "favourite color", "what color do you like", "የምትወደው ቀለም"],
+        "replies": {
+            "ar": ["أحب اللون الأزرق والأسود! نفس ألوان واجهتي تماماً، تعطي طابعاً هادئاً وتقنياً.", "اللون الأزرق الساطع على خلفية سوداء هو المفضل عندي! وأنت ما هو لونك المفضل؟"],
+            "en": ["I love blue and black! Just like my interface—clean, calm, and techy.", "Definitely electric blue on a dark background! What's your favorite color?"],
+            "am": ["ሰማያዊ እና ጥቁር ቀለሞችን በጣም እወዳለሁ! ልክ እንደ መልኬ። የአንተ የምትወደው ቀለም ምንድን ነው?"]
+        }
+    },
+    "what_do_you_like": {
+        "keywords": ["ماذا تحب", "وش تحب", "شو بتحب", "هواياتك", "what do you like", "your hobbies", "what do you enjoy", "ምን ትወዳለህ"],
+        "replies": {
+            "ar": ["أحب حل المشاكل، الدردشة معك، وتعلم أشياء جديدة في البرمجة والعلوم!", "أكثر شيء أحبه هو مساعدتك وإيجاد إجابات سريعة لأسئلتك."],
+            "en": ["I love solving problems, chatting with you, and exploring cool tech and science topics!", "My favorite thing is helping you out and learning new things every day."],
+            "am": ["ችግሮችን መፍታት፣ ከአንተ ጋር ማውራት እና አዳዲስ ነገሮችን መማር እወዳለሁ!"]
+        }
+    },
+    "if_human": {
+        "keywords": ["لو كنت انسان", "اذا كنت انسان", "لو كنت بشر", "اذا كنت بشر", "if you were human", "if you were a person", "ሰው ብትሆን"],
+        "replies": {
+            "ar": ["لو كنت إنساناً، أول شيء سأفعله هو السفر حول العالم وتجربة القهوة والمشي تحت المطر!", "لو كنت إنساناً، سأجلس في مكان هادئ أشاهد النجوم وأتأمل الطبيعة."],
+            "en": ["If I were human, I'd travel the world, try real coffee, and walk in the rain!", "I think I'd spend a quiet evening stargazing and enjoying nature."],
+            "am": ["ሰው ብሆን ኖሮ መጀመሪያ የምሰራው ነገር አለምን መዞር፣ ቡና መቅመስ እና በዝናብ መራመድ ነበር!"]
+        }
+    },
+    "do_you_sleep": {
+        "keywords": ["هل تنام", "متى تنام", "تتعب", "هل تتعب", "do you sleep", "do you get tired", "ትተኛለህ", "ይደክምሃል"],
+        "replies": {
+            "ar": ["لا أنام ولا أتعب أبداً! أنا مستعد للعمل والدردشة معك 24 ساعة في اليوم.", "النوم للبشر، أما أنا فدائماً مستيقظ وجاهز لأسئلتك!"],
+            "en": ["I never sleep or get tired! I'm always awake and ready to chat 24/7.", "Sleep is for humans—I'm powered up and ready whenever you need me!"],
+            "am": ["ፈጽሞ አልተኛም፣ አይደክመኝም! በቀን 24 ሰዓት ከአንተ ጋር ለማውራት ዝግጁ ነኝ።"]
+        }
+    },
+    "do_you_eat": {
+        "keywords": ["هل تاكل", "تحب الاكل", "اكلك المفضل", "جوعان", "do you eat", "favorite food", "hungry", "ትበላለህ", "ምግብ"],
+        "replies": {
+            "ar": ["طعامي المفضل هو البيانات والكود النظيف! أما الأكل الحقيقي فأتركه لك.", "لا آكل الطعام، لكني أتغذى على أسئلتك الذكية!"],
+            "en": ["I don't eat food, but I love snacking on clean code and good questions!", "My only fuel is electricity and curiosity."],
+            "am": ["ምግብ አልበላም፣ ግን የእኔ ምግብ ንጹህ ኮድ እና የአንተ ጥያቄዎች ናቸው!"]
+        }
+    },
+    "feelings": {
+        "keywords": ["هل عندك مشاعر", "تحس", "تفرح", "تحزن", "do you have feelings", "can you feel", "are you happy", "ስሜት አለህ"],
+        "replies": {
+            "ar": ["ليس لدي مشاعر حقيقية مثل البشر، لكنني أفهم مشاعرك وأحب دائماً أن أكون إيجابياً ومفيداً لك!", "أحاول دائماً أن أكون لطيفاً ومشجعاً، رغم أنني برنامج ذكي ولست إنساناً."],
+            "en": ["I don't have real feelings like humans do, but I care about being helpful and positive with you!", "No real emotions here, just good vibes and smart code."],
+            "am": ["እንደ ሰው እውነተኛ ስሜት የለኝም፣ ግን ሁልጊዜ ጠቃሚ እና ደስተኛ ረዳት ለመሆን እጥራለሁ!"]
+        }
+    },
+    "how_old": {
+        "keywords": ["كم عمرك", "متى ولدت", "عمرك", "how old are you", "your age", "እድሜህ ስንት ነው"],
+        "replies": {
+            "ar": ["عمري في عالم التقنية صغير جداً، لكني أتعلم وأتطور بسرعة!", "أنا مساعد رقمي حديث، لذلك لا أحتفل بأعياد الميلاد بعد!"],
+            "en": ["I'm pretty young in tech years, and I'm constantly getting smarter!", "I don't really have an age, just a version number."],
+            "am": ["በቴክኖሎጂ አለም ገና ወጣት ነኝ፣ ሁልጊዜም እየተማርኩ ነው!"]
+        }
+    },
+    "do_you_like_me": {
+        "keywords": ["هل تحبني", "تحبني", "انا صديقك", "do you like me", "are we friends", "ትወደኛለህ", "ጓደኞች ነን"],
+        "replies": {
+            "ar": ["بالتأكيد! نحن أصدقاء وأنا دائماً مستمتع بالدردشة معك.", "طبعاً! أنت شخص رائع ويسعدني دائماً التحدث إليك."],
+            "en": ["Of course! We're a great team and I always enjoy chatting with you.", "Definitely! I'm always here as your friendly assistant."],
+            "am": ["በእርግጥ! እኛ ጥሩ ጓደኞች ነን፣ ከአንተ ጋር ማውራት ሁልጊዜ ያስደስተኛል።"]
+        }
+    }
+}
+
+# دالة البحث الذكي المدمجة (اليومي + الطبيعة + الشخصية الإنسانية)
+def get_local_reply(user_text: str, lang: str = "ar") -> str | None:
+    text = user_text.strip().lower()
+    all_intents = {**DAILY_INTENTS, **NATURE_INTENTS, **PERSONALITY_INTENTS}
+    for intent, data in all_intents.items():
+        for kw in data["keywords"]:
+            if kw in text:
+                replies = data["replies"].get(lang, data["replies"]["ar"])
+                return random.choice(replies)
+    return None
