@@ -1,2 +1,5 @@
 streamlit
 gTTS
+streamlit-mic-recorder
+SpeechRecognition
+pydub
