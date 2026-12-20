@@ -172,7 +172,7 @@ st.markdown(
     color: #F3F4F6 !important;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   }
-  header, #MainMenu, footer { visibility: hidden; }
+  #MainMenu, footer { visibility: hidden; }
   section[data-testid="stSidebar"] {
     background-color: #111116 !important;
     border-right: 1px solid #262630 !important;
