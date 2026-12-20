@@ -3,8 +3,4 @@ gTTS
 streamlit-mic-recorder
 SpeechRecognition
 pydub
-
-... existing code ...
-​SpeechRecognition
-pydub
 google-generativeai
