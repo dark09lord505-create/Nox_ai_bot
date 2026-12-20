@@ -487,3 +487,89 @@ def get_daily_reply(user_text: str, lang: str = "ar") -> str | None:
                 replies = data["replies"].get(lang, data["replies"]["ar"])
                 return random.choice(replies)
     return None
+
+NATURE_INTENTS = {
+    "sky_blue": {
+        "keywords": ["السماء زرقاء", "لون السماء", "why is the sky blue", "sky color", "ሰማይ ለምን ሰማያዊ"],
+        "replies": {
+            "ar": ["تبدو السماء زرقاء بسبب ظاهرة تسمى (تشتت رايلي)؛ حيث تشتت جزيئات الغلاف الجوي الضوء الأزرق من الشمس أكثر بكثير من باقي الألوان."],
+            "en": ["The sky looks blue because of Rayleigh scattering — Earth's atmosphere scatters shorter blue wavelengths of sunlight more than other colors."],
+            "am": ["ሰማይ ሰማያዊ የሚሆነው የፀሐይ ብርሃን ወደ ምድር ከባቢ አየር ሲገባ ሰማያዊው ቀለም ከሌሎች ቀለማት በላይ ስለሚበተን ነው።"]
+        }
+    },
+    "rain": {
+        "keywords": ["المطر", "الشتاء", "كيف يتكون المطر", "how does rain", "rain", "ዝናብ"],
+        "replies": {
+            "ar": ["يتكون المطر عندما يتبخر الماء من البحار والأنهار بفعل حرارة الشمس، ثم يبرد ويتكثف في السماء ليشكل الغيوم، وعندما تثقل قطرات الماء تسقط على شكل مطر."],
+            "en": ["Rain forms when water evaporates from oceans and rivers, cools and condenses into clouds, and falls back to Earth when the droplets get too heavy."],
+            "am": ["ዝናብ የሚፈጠረው ውሃ ከባህር እና ከወንዝ ተንኖ ወደ ሰማይ ሲወጣ፣ ቀዝቅዞ ደመና ሲሆን እና ሲከብድ ወደ ምድር ሲወርድ ነው።"]
+        }
+    },
+    "sun": {
+        "keywords": ["الشمس", "حرارة الشمس", "الفضاء", "sun", "solar", "ፀሐይ"],
+        "replies": {
+            "ar": ["الشمس هي نجم ضخم في مركز مجموعتنا الشمسية، وتمد الأرض بالضوء والحرارة. يبعد ضوء الشمس عنا حوالي 8 دقائق و20 ثانية ليصل إلى الأرض!"],
+            "en": ["The Sun is a massive star at the center of our solar system. Its light takes about 8 minutes and 20 seconds to reach Earth!"],
+            "am": ["ፀሐይ በስርዓተ ፀሐይ መሃል የምትገኝ ግዙፍ ኮከብ ናት። ብርሃኗ ወደ ምድር ለመድረስ ወደ 8 ደቂቃ ከ20 ሰከንድ ይፈጃል።"]
+        }
+    },
+    "moon": {
+        "keywords": ["القمر", "المد والجزر", "moon", "lunar", "ጨረቃ"],
+        "replies": {
+            "ar": ["القمر هو القمر الطبيعي الوحيد للأرض، ولا يضيء بنفسه بل يعكس ضوء الشمس. جاذبية القمر هي المسؤولة الرئيسية عن حركة المد والجزر في البحار والمحيطات."],
+            "en": ["The Moon is Earth's only natural satellite. It doesn't make its own light—it reflects the Sun's! Its gravity also drives Earth's ocean tides."],
+            "am": ["ጨረቃ የምድር ብቸኛ የተፈጥሮ ሳተላይት ናት። የራሷ ብርሃን የላትም፣ የፀሐይን ብርሃን ታንፀባርቃለች።"]
+        }
+    },
+    "rainbow": {
+        "keywords": ["قوس قزح", "قوس المطر", "rainbow", "ቀስተ ደመና"],
+        "replies": {
+            "ar": ["يحدث قوس قزح عندما يمر ضوء الشمس عبر قطرات المطر في الهواء، فتنكسر الأشعة وتتحلل إلى ألوان الطيف السبعة الجميلة!"],
+            "en": ["A rainbow appears when sunlight passes through raindrops in the air, bending and splitting the white light into seven distinct colors!"],
+            "am": ["ቀስተ ደመና የሚፈጠረው የፀሐይ ብርሃን በዝናብ ጠብታዎች ውስጥ ሲያልፍ ወደ ሰባት ቀለማት ሲከፋፈል ነው።"]
+        }
+    },
+    "trees_oxygen": {
+        "keywords": ["الاشجار", "الشجر", "النباتات", "الاكسجين", "trees", "plants", "oxygen", "ዛፎች", "ኦክስጅን"],
+        "replies": {
+            "ar": ["الأشجار هي رئة الأرض! تقوم بعملية (البناء الضوئي) حيث تمتص ثاني أكسيد الكربون وتنتج لنا الأكسجين النقي الذي نتنفسه."],
+            "en": ["Trees are the lungs of the Earth! Through photosynthesis, they absorb carbon dioxide and release fresh oxygen for us to breathe."],
+            "am": ["ዛፎች የምድር ሳንባ ናቸው! ካርቦን ዳይኦክሳይድን በመውሰድ ለእኛ የምንተነፍሰውን ኦክስጅን ያመርታሉ።"]
+        }
+    },
+    "oceans": {
+        "keywords": ["المحيط", "البحر", "اعمق نقطة", "ocean", "sea", "deepest", "ውቅያኖስ", "ባህር"],
+        "replies": {
+            "ar": ["المحيطات تغطي أكثر من 70% من سطح الأرض! وأعمق نقطة معروفة فيها هي (خندق ماريانا) في المحيط الهادئ، بعمق يقارب 11 كيلومتراً."],
+            "en": ["Oceans cover over 70% of Earth's surface! The deepest known point is the Mariana Trench in the Pacific Ocean, at nearly 11 km deep."],
+            "am": ["ውቅያኖሶች ከምድር ገጽ ከ70% በላይ ይሸፍናሉ! በጣም ጥልቅ የሆነው ቦታ ማሪያና ትሬንች ሲሆን 11 ኪሎ ሜትር ገደማ ይደርሳል።"]
+        }
+    },
+    "mountains": {
+        "keywords": ["الجبال", "اعلى جبل", "ايفرست", "mountain", "everest", "ተራራ"],
+        "replies": {
+            "ar": ["أعلى جبل على وجه الأرض هو (جبل إيفرست) في سلسلة جبال الهيمالايا، ويبلغ ارتفاعه نحو 8,849 متراً فوق مستوى سطح البحر."],
+            "en": ["The highest mountain on Earth above sea level is Mount Everest in the Himalayas, standing at about 8,849 meters tall."],
+            "am": ["በምድር ላይ ከባህር ጠለል በላይ ከፍተኛው ተራራ ኤቨረስት ሲሆን ከፍታው 8,849 ሜትር ነው።"]
+        }
+    },
+    "volcano": {
+        "keywords": ["البركان", "البراكين", "الحمم", "volcano", "lava", "እሳተ ገሞራ"],
+        "replies": {
+            "ar": ["البركان هو فتحة في قشرة الأرض تخرج منها الصهارة (الحمم البركانية) والغازات والرماد عندما يزداد الضغط والحرارة في باطن الأرض."],
+            "en": ["A volcano is an opening in Earth's crust where molten rock (lava), ash, and gases escape due to extreme pressure and heat underground."],
+            "am": ["እሳተ ገሞራ ከመሬት ውስጥ በከፍተኛ ግፊት እና ሙቀት ምክንያት የቀለጠ አለት እና አመድ የሚወጣበት ክፍተት ነው።"]
+        }
+    }
+}
+
+# دالة البحث الذكي المدمجة (تبحث في الكلام اليومي + الطبيعة معاً)
+def get_local_reply(user_text: str, lang: str = "ar") -> str | None:
+    text = user_text.strip().lower()
+    all_intents = {**DAILY_INTENTS, **NATURE_INTENTS}
+    for intent, data in all_intents.items():
+        for kw in data["keywords"]:
+            if kw in text:
+                replies = data["replies"].get(lang, data["replies"]["ar"])
+                return random.choice(replies)
+    return None
