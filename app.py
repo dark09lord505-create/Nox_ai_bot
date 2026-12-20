@@ -3,8 +3,6 @@ import random
 import streamlit as st
 from gtts import gTTS
 from streamlit_mic_recorder import mic_recorder
-import speech_recognition as sr
-from pydub import AudioSegment
 import google.generativeai as genai
 
 # 1. إعداد الصفحة (يجب أن يكون في البداية)
@@ -35,7 +33,7 @@ if "gemini_api_key" not in st.session_state:
     except Exception:
         st.session_state.gemini_api_key = ""
 
-# 4. قاعدة المعرفة والنكت (الرد الاحتياطي في حال عدم وجود مفتاح API)
+# 4. قاعدة المعرفة والنكت (الرد الاحتياطي)
 JOKES = {
     "ar": [
         "مرة مبرمج دخل المطعم وقال للجرسون: لو سمحت، عندك Null؟ قال له لا، قال له خلاص هات لي Undefined.",
@@ -62,6 +60,24 @@ KNOWLEDGE_BASE = {
 }
 
 # 5. الدوال المساعدة
+def get_available_model(api_key: str):
+    """اختيار أفضل موديل متاح تلقائياً في حساب المستخدم لتجنب خطأ 404"""
+    genai.configure(api_key=api_key)
+    preferred = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash-latest", "gemini-1.5-pro-latest"]
+    try:
+        available = [m.name.replace("models/", "") for m in genai.list_models() if "generateContent" in m.supported_generation_methods]
+        for p in preferred:
+            if p in available:
+                return genai.GenerativeModel(p)
+        for m_name in available:
+            if "flash" in m_name:
+                return genai.GenerativeModel(m_name)
+        if available:
+            return genai.GenerativeModel(available[0])
+    except Exception:
+        pass
+    return genai.GenerativeModel("gemini-2.0-flash")
+
 def detect_tts_lang(text: str, selected: str) -> str:
     if selected == "English":
         return "en"
@@ -83,8 +99,7 @@ def nox_reply(prompt: str, selected_lang: str) -> str:
     api_key = st.session_state.gemini_api_key.strip()
     if api_key:
         try:
-            genai.configure(api_key=api_key)
-            model = genai.GenerativeModel("gemini-2.5-flash")
+            model = get_available_model(api_key)
             system_instruction = (
                 "أنت NOX، مساعد ذكي ومحترف وودود. "
                 "أجب بنفس لغة المستخدم (عربي، أمهرية، أو إنجليزي) بشكل مباشر ومختصر ومفيد."
@@ -93,7 +108,7 @@ def nox_reply(prompt: str, selected_lang: str) -> str:
             if response and response.text:
                 return response.text.strip()
         except Exception as e:
-            return f"حدث خطأ في الاتصال بـ Gemini API: تأكد من صحة المفتاح. ({str(e)[:60]})"
+            return f"حدث خطأ في الاتصال بـ Gemini API: تأكد من صحة المفتاح. ({str(e)[:80]})"
 
     # ردود احتياطية ذكية إذا لم يتم إدخال المفتاح
     lang = detect_tts_lang(prompt, selected_lang)
@@ -133,28 +148,26 @@ def speak_text(text: str, lang_code: str) -> bytes | None:
     except Exception:
         return None
 
-def transcribe_audio(audio_bytes: bytes, selected_lang: str) -> str:
-    recognizer = sr.Recognizer()
+def transcribe_with_gemini(audio_bytes: bytes, api_key: str) -> str:
+    """تحويل الصوت إلى نص مباشرة باستخدام Gemini بدون الحاجة لـ ffmpeg"""
+    if not api_key:
+        return ""
     try:
-        audio_segment = AudioSegment.from_file(io.BytesIO(audio_bytes))
-        wav_io = io.BytesIO()
-        audio_segment.export(wav_io, format="wav")
-        wav_io.seek(0)
-
-        with sr.AudioFile(wav_io) as source:
-            audio_data = recognizer.record(source)
-
-        lang_map = {"العربية": "ar-SA", "English": "en-US", "አማርኛ": "am-ET", "Auto": "ar-SA"}
-        rec_lang = lang_map.get(selected_lang, "ar-SA")
-        return recognizer.recognize_google(audio_data, language=rec_lang)
+        model = get_available_model(api_key)
+        response = model.generate_content([
+            "حوّل هذا التسجيل الصوتي إلى نص فقط باللغة التي نُطق بها بدون أي إضافة أو تعليق.",
+            {"mime_type": "audio/webm", "data": audio_bytes},
+        ])
+        if response and response.text:
+            return response.text.strip()
     except Exception:
         return ""
+    return ""
 
 # 6. التصميم الاحترافي (CSS) - أسود حقيقي، أبيض، رمادي، أزرق
 st.markdown(
     """
 <style>
-  /* خلفية سوداء حقيقية وهادئة */
   .stApp {
     background-color: #0B0B0F !important;
     color: #F3F4F6 !important;
@@ -166,7 +179,6 @@ st.markdown(
     border-right: 1px solid #262630 !important;
   }
 
-  /* الواجهة الرئيسية */
   .nox-hero {
     text-align: center;
     margin: 12vh auto 5vh auto;
@@ -180,7 +192,6 @@ st.markdown(
     letter-spacing: 0.3px;
   }
 
-  /* الأزرار بلون أبيض وأزرق ورمادي */
   div.stButton > button {
     background-color: #1A1A22 !important;
     color: #FFFFFF !important;
@@ -195,7 +206,6 @@ st.markdown(
     border-color: #FFFFFF !important;
   }
 
-  /* أيقونة المستخدم الصغيرة */
   .nox-badge {
     width: 36px;
     height: 36px;
@@ -210,7 +220,6 @@ st.markdown(
     margin-left: auto;
   }
 
-  /* فقاعات المحادثة: رسائلك على اليسار، ورسائل NOX/Gemini على اليمين */
   .chat-row {
     display: flex;
     width: 100%;
@@ -254,7 +263,6 @@ st.markdown(
     font-weight: 600;
   }
 
-  /* شريط الإدخال السفلي مع زر الميكروفون بجانب السهم */
   div[data-testid="stForm"] {
     background-color: #14141A !important;
     border-radius: 28px !important;
@@ -333,7 +341,6 @@ with c3:
 messages = st.session_state.chats[st.session_state.current_chat]
 
 # 9. عرض الشعار في البداية أو عرض الرسائل
-# لتغيير الكلمة التي تظهر في الأمام، عدّل النص داخل <div class="nox-title">...</div>
 if not messages:
     st.markdown(
         f'<div class="nox-hero">{NOX_WHITE_LOGO_SVG}<div class="nox-title">What can I help you with?</div></div>',
@@ -355,7 +362,7 @@ else:
             if msg.get("audio"):
                 st.audio(msg["audio"], format="audio/mp3")
 
-# 10. شريط الإدخال السفلي: الكتابة + زر الميكروفون بجانب السهم
+# 10. شريط الإدخال السفلي: الكتابة + زر الميكروفون
 st.write("")
 col_input, col_mic = st.columns([8.5, 1.5], vertical_alignment="center")
 
@@ -382,9 +389,9 @@ with col_mic:
         key=f"mic_{st.session_state.current_chat}_{len(messages)}",
     )
 
-# معالجة الإدخال الصوتي إذا تم التسجيل
+# معالجة الإدخال الصوتي مباشرة عبر Gemini
 if audio_input and audio_input.get("bytes"):
-    spoken_text = transcribe_audio(audio_input["bytes"], st.session_state.lang)
+    spoken_text = transcribe_with_gemini(audio_input["bytes"], st.session_state.gemini_api_key.strip())
     if spoken_text:
         user_prompt = spoken_text
 
