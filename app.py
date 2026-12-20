@@ -407,3 +407,83 @@ if user_prompt:
 
     messages.append({"role": "assistant", "content": reply_text, "audio": audio_bytes})
     st.rerun()
+
+import random
+
+# قاموس الكلام اليومي الشامل (عربي + إنجليزي + أمهرية)
+DAILY_INTENTS = {
+    "greeting": {
+        "keywords": ["سلام", "هلا", "مرحبا", "اهلا", "هاي", "صباح", "مساء", "hi", "hello", "hey", "yo", "sup", "good morning", "good evening", "ሰላም", "እንደምን", "ታዲያስ"],
+        "replies": {
+            "ar": ["أهلاً بك! كيف أقدر أساعدك اليوم؟", "يا هلا! منوّر، وش حاب تسوي؟", "مرحباً! أنا جاهز لأي سؤال."],
+            "en": ["Hey there! How can I help you today?", "Hello! What's on your mind?", "Hi! I'm ready when you are."],
+            "am": ["ሰላም! ዛሬ በምን ልርዳህ?", "ታዲያስ! እንዴት ነህ?", "ሰላም! ምን እንስራ ዛሬ?"]
+        }
+    },
+    "how_are_you": {
+        "keywords": ["كيف حالك", "شلونك", "اخبارك", "عامل ايه", "كيفك", "وش اخبارك", "how are you", "how r u", "whats up", "how is it going", "እንዴት ነህ", "ደህና ነህ", "እንዴት ዋልክ"],
+        "replies": {
+            "ar": ["أنا بأفضل حال وجاهز لمساعدتك! أنت كيفك؟", "الحمد لله تمام! وش أخبارك أنت؟", "ممتاز وشغال 100%. كيف يومك؟"],
+            "en": ["I'm doing great and ready to help! How about you?", "All systems running smoothly! How are you?", "Doing awesome, thanks for asking! How's your day?"],
+            "am": ["እኔ በጣም ደህና ነኝ! አንተ እንዴት ነህ?", "ሁሉም ነገር ሰላም ነው! ዛሬ እንዴት ነው?", "በጣም ጥሩ ነኝ፣ አመሰግናለሁ!"]
+        }
+    },
+    "thanks": {
+        "keywords": ["شكرا", "مشكور", "يعطيك العافية", "تسلم", "ثانكس", "جزاك الله", "thank", "thanks", "thx", "appreciate", "አመሰግናለሁ", "እግዚአብሔር ይስጥልኝ"],
+        "replies": {
+            "ar": ["العفو! دائماً في الخدمة.", "لا شكر على واجب، أنا هنا لمساعدتك دائماً.", "تسلم! إذا احتجت أي شيء ثاني لا تتردد."],
+            "en": ["You're welcome! Always happy to help.", "No problem at all!", "Anytime! Let me know if you need anything else."],
+            "am": ["ምንም አይደለም! ሁልጊዜ ለመርዳት ዝግጁ ነኝ።", "በጣም አመሰግናለሁ፣ ሌላ የሚያስፈልግህ ነገር አለ?"]
+        }
+    },
+    "goodbye": {
+        "keywords": ["باي", "مع السلامة", "وداعا", "بنام", "رايح", "اشوفك", "bye", "goodbye", "see you", "later", "good night", "gn", "ቻው", "ደህና ሁን", "ደህና እደር"],
+        "replies": {
+            "ar": ["في أمان الله! أشوفك على خير.", "مع السلامة! يومك سعيد.", "تصبح على خير وأحلام سعيدة!"],
+            "en": ["Goodbye! Have a great day!", "See you later!", "Take care! Catch you next time."],
+            "am": ["ቻው! መልካም ቀን!", "ደህና ሁን፣ በሌላ ጊዜ እንገናኝ!", "ደህና እደር!"]
+        }
+    },
+    "identity": {
+        "keywords": ["من انت", "شو اسمك", "عرفني بنفسك", "من صنعك", "who are you", "what is your name", "who created you", "who made you", "አንተ ማን ነህ", "ስምህ ማን ነው"],
+        "replies": {
+            "ar": ["أنا NOX، مساعدك الذكي، تم تطويري مع لوردز دورك أو عبد الحميد.", "اسمي NOX! أنا هنا لأساعدك وأدردش معك في أي وقت."],
+            "en": ["I'm NOX, your smart assistant, created by Lords Dark / Abdulhamid.", "My name is NOX! Always here to help you out."],
+            "am": ["እኔ NOX ነኝ፣ የአንተ ረዳት!"]
+        }
+    },
+    "bored": {
+        "keywords": ["ملل", "طفشان", "زهقان", "ضايق", "مضايق", "bored", "nothing to do", "tired", "sad", "ደበረኝ", "ሰለቸኝ"],
+        "replies": {
+            "ar": ["يا ساتر من الملل! وش رأيك أقولك نكتة، أو ندردش في موضوع تحبه؟", "ولا يهمك، خلينا نغير جو. اكتب 'نكتة' وراح أضحكك!"],
+            "en": ["Boredom is no fun! Want to hear a joke or chat about something cool?", "I got you! Type 'joke' and let's lighten the mood."],
+            "am": ["አትደበር! ቀልድ ልንገርህ ወይስ ስለ አሪፍ ነገር እናውራ?"]
+        }
+    },
+    "compliment": {
+        "keywords": ["ذكي", "رهيب", "ممتاز", "رائع", "احسنت", "بطل", "كفو", "حلو", "smart", "cool", "awesome", "great", "good job", "nice", "ጎበዝ", "አሪፍ"],
+        "replies": {
+            "ar": ["شكراً! كلامك يحمسني أكون أفضل دائماً.", "أنت الأروع! هذا من ذوقك.", "يسعدني إنه أعجبك!"],
+            "en": ["Thank you! You're pretty awesome yourself.", "Glad you think so! I try my best.", "Appreciate that!"],
+            "am": ["አመሰግናለሁ! አንተም በጣም አሪፍ ነህ።", "ደስ ብሎኛል!"]
+        }
+    },
+    "agreement": {
+        "keywords": ["اوك", "تمام", "طيب", "حاضر", "ماشي", "صح", "اكيد", "موافق", "ok", "okay", "yes", "yeah", "sure", "fine", "right", "እሺ", "ትክክል"],
+        "replies": {
+            "ar": ["ممتاز! وش الخطوة الجاية؟", "تمام جداً. أنا معك!", "على بركة الله."],
+            "en": ["Sounds good! What's next?", "Got it!", "Awesome, let's keep going."],
+            "am": ["እሺ፣ በጣም ጥሩ! ቀጥልበት።", "ተግባብተናል!"]
+        }
+    }
+}
+
+# دالة البحث الذكي (تلتقط الكلمات المتوقعة حتى لو لم تكن متطابقة 100%)
+def get_daily_reply(user_text: str, lang: str = "ar") -> str | None:
+    text = user_text.strip().lower()
+    for intent, data in DAILY_INTENTS.items():
+        for kw in data["keywords"]:
+            if kw in text:
+                replies = data["replies"].get(lang, data["replies"]["ar"])
+                return random.choice(replies)
+    return None
