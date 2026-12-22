@@ -1,10 +1,17 @@
 import os
+import io
 import re
 import random
 import hashlib
 import json
 from datetime import datetime
 import streamlit as st
+
+try:
+    from gtts import gTTS
+    HAS_GTTS = True
+except Exception:
+    HAS_GTTS = False
 
 try:
     import google.generativeai as genai
@@ -470,6 +477,72 @@ def generate_gemini_reply(prompt: str, lang: str, uploaded_media=None, user_key:
     return None
 
 
+def synthesize_speech(text: str, lang: str = "en") -> bytes | None:
+    """تحويل رد NOX إلى ملف صوتي MP3 عبر gTTS بعد تنظيف الرموز."""
+    if not HAS_GTTS or not text:
+        return None
+    try:
+        clean = re.sub(r"```.*?```", "", str(text), flags=re.DOTALL)
+        clean = re.sub(r"[`*_#$\\\[\]()]+", " ", clean)
+        clean = re.sub(r"\s+", " ", clean).strip()
+        if not clean:
+            return None
+        clean = clean[:650]
+        detected = detect_language(clean, "Auto") if lang == "Auto" else lang
+        tts_lang = detected if detected in ("ar", "en") else "en"
+        tts = gTTS(text=clean, lang=tts_lang, slow=False)
+        fp = io.BytesIO()
+        tts.write_to_fp(fp)
+        fp.seek(0)
+        return fp.read()
+    except Exception:
+        return None
+
+
+def stream_gemini_reply(prompt: str, lang: str, uploaded_media=None, user_key: str = ""):
+    """مولّد بث مباشر (Streaming) لردود Gemini API."""
+    api_key = resolve_gemini_key(user_key)
+    if not api_key or not HAS_GENAI:
+        return None
+    try:
+        genai.configure(api_key=api_key)
+        model_candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+        last_exc = None
+        for model_name in model_candidates:
+            try:
+                model = genai.GenerativeModel(
+                    model_name=model_name,
+                    system_instruction=(
+                        "You are NOX AI in Live Stream mode, created by Lords Dark / Abdulhamid. "
+                        "Respond naturally, clearly, and match the user's language."
+                    ),
+                )
+                content = [prompt if prompt else "Analyze the attached file."]
+                if uploaded_media is not None:
+                    mime = (uploaded_media.type or "").lower()
+                    if mime.startswith("image/"):
+                        from PIL import Image
+                        uploaded_media.seek(0)
+                        content.append(Image.open(uploaded_media))
+                    else:
+                        uploaded_media.seek(0)
+                        raw = uploaded_media.read(8000).decode("utf-8", errors="ignore")
+                        if raw.strip():
+                            content.append(f"Attached file ({uploaded_media.name}):\n{raw}")
+                stream = model.generate_content(content, stream=True)
+                for chunk in stream:
+                    piece = getattr(chunk, "text", None)
+                    if piece:
+                        yield piece
+                return
+            except Exception as exc:
+                last_exc = exc
+        if last_exc is not None:
+            yield f"⚠️ Gemini Live error: `{last_exc}`"
+    except Exception as exc:
+        yield f"⚠️ Gemini Live error: `{exc}`"
+
+
 for key, default in {
     "auth": False,
     "email": "",
@@ -480,6 +553,9 @@ for key, default in {
     "show_login": False,
     "pending_prompt": "",
     "gemini_key": "",
+    "auto_tts": False,
+    "tts_audio_idx": None,
+    "live_stream": False,
 }.items():
     if key not in st.session_state:
         st.session_state[key] = default
@@ -569,6 +645,15 @@ with st.sidebar:
         type="password",
         help="Or add GEMINI_API_KEY in Streamlit Cloud Secrets.",
     )
+    st.session_state.auto_tts = st.toggle(
+        "Auto Voice Reply (TTS)",
+        value=st.session_state.auto_tts,
+    )
+    st.session_state.live_stream = st.toggle(
+        "Live Stream Mode (🔴)",
+        value=st.session_state.live_stream,
+        help="Stream Gemini replies live and auto-speak when enabled.",
+    )
 
 msgs = st.session_state.chats[st.session_state.current_chat]
 
@@ -591,7 +676,7 @@ if not msgs:
             st.session_state.pending_prompt = "25 * 4 + 10"
             st.rerun()
 else:
-    for m in msgs:
+    for idx, m in enumerate(msgs):
         safe_text = (
             str(m["content"])
             .replace("&", "&amp;")
@@ -609,17 +694,17 @@ else:
                 f"<div class='nox-msg-row-bot'><div class='nox-avatar-bot-n'>N</div><div class='nox-bubble-bot'>{safe_text}</div></div>",
                 unsafe_allow_html=True,
             )
-
-st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
-
-# مكان موحد لرفع الصور والملفات فوق خانة الكتابة باستخدام إيموجي الصور 🖼️
-with st.expander("🖼️ Upload image or file", expanded=False):
-    uploaded_media = st.file_uploader(
-        "Choose an image or document",
-        type=["png", "jpg", "jpeg", "webp", "pdf", "txt", "csv"],
-        label_visibility="collapsed",
-    )
-
+            col_sp, col_btn = st.columns([1.2, 8.8])
+            with col_btn:
+                if st.button("🔊 Listen", key=f"nox_tts_{st.session_state.current_chat}_{idx}"):
+                    st.session_state.tts_audio_idx = idx
+                    st.rerun()
+            if st.session_state.tts_audio_idx == idx:
+                audio_bytes = synthesize_speech(m["content"], st.session_state.lang)
+                if audio_bytes:
+                    st.audio(audio_bytes, format="audio/mp3")
+                else:
+                    st.caption("⚠️ Voice synthesis unavailable for this message.")
 with st.form("nox_composer_form", clear_on_submit=True):
     f_mid, f_right = st.columns([9, 1.2], vertical_alignment="center")
     with f_mid:
@@ -644,17 +729,31 @@ if submitted and (prompt or uploaded_media is not None):
     display_content = f"🖼️ `{uploaded_media.name}`\n\n{prompt}" if uploaded_media is not None else prompt
     msgs.append({"role": "user", "content": display_content})
 
-    reply = (
-        solve_with_steps(prompt, lang)
-        or get_creator_reply(prompt, lang)
-        or generate_gemini_reply(prompt, lang, uploaded_media, st.session_state.gemini_key)
-        or {
-            "ar": f"تم استلام طلبك: «{prompt}». أضف GEMINI_API_KEY في Secrets لتفعيل التحليل الكامل والصور.",
-            "en": f"Received: “{prompt}”. Add GEMINI_API_KEY in Secrets for full AI & Vision.",
-            "am": f"ጥያቄዎ ደርሶኛል፦ «{prompt}»።",
-        }.get(lang, f"Received: {prompt}")
-    )
+    math_reply = solve_with_steps(prompt, lang)
+    creator_reply = get_creator_reply(prompt, lang)
+
+    if math_reply or creator_reply:
+        reply = math_reply or creator_reply
+    elif st.session_state.live_stream and resolve_gemini_key(st.session_state.gemini_key) and HAS_GENAI:
+        st.markdown(
+            "<div class='nox-msg-row-bot'><div class='nox-avatar-bot-n'>N</div><div class='nox-bubble-bot'>🔴 <b>Live Stream</b></div></div>",
+            unsafe_allow_html=True,
+        )
+        reply = st.write_stream(stream_gemini_reply(prompt, lang, uploaded_media, st.session_state.gemini_key))
+        reply = str(reply or "").strip() or "⚠️ Empty live stream response."
+    else:
+        reply = (
+            generate_gemini_reply(prompt, lang, uploaded_media, st.session_state.gemini_key)
+            or {
+                "ar": f"تم استلام طلبك: «{prompt}». أضف GEMINI_API_KEY في Secrets لتفعيل التحليل الكامل والصور.",
+                "en": f"Received: “{prompt}”. Add GEMINI_API_KEY in Secrets for full AI & Vision.",
+                "am": f"ጥያቄዎ ደርሶኛል፦ «{prompt}»።",
+            }.get(lang, f"Received: {prompt}")
+        )
+
     msgs.append({"role": "assistant", "content": reply})
+    if st.session_state.auto_tts:
+        st.session_state.tts_audio_idx = len(msgs) - 1
 
     if st.session_state.auth:
         save_user_chats(st.session_state.email, st.session_state.chats)
