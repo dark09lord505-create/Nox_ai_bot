@@ -6,6 +6,12 @@ import json
 from datetime import datetime
 import streamlit as st
 
+try:
+    import google.generativeai as genai
+    HAS_GENAI = True
+except Exception:
+    HAS_GENAI = False
+
 st.set_page_config(
     page_title="NOX AI",
     page_icon="✨",
@@ -172,6 +178,74 @@ CRYSTAL_CSS = """
     width: 40px !important;
     height: 40px !important;
     padding: 0 !important;
+  }
+
+  /* تنسيق المحادثات: الإنسان في اليمين والروبوت في اليسار */
+  .nox-msg-row-user {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .nox-msg-row-bot {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .nox-avatar-human {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, #2b2e3b, #171922);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .nox-avatar-bot-n {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, #ff9d42, #c95b10);
+    border: 1.5px solid rgba(255, 224, 185, 0.75);
+    box-shadow: 0 0 16px rgba(255, 145, 55, 0.35);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .nox-bubble-user {
+    max-width: 78%;
+    background: linear-gradient(160deg, rgba(44, 47, 62, 0.92), rgba(26, 28, 38, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px 18px 4px 18px;
+    padding: 12px 16px;
+    color: #eef0f7;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    text-align: right;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+  .nox-bubble-bot {
+    max-width: 82%;
+    background: linear-gradient(155deg, rgba(35, 34, 48, 0.95), rgba(17, 18, 26, 0.98));
+    border: 1px solid rgba(255, 166, 92, 0.35);
+    border-radius: 18px 18px 18px 4px;
+    padding: 15px 18px;
+    color: #ffffff;
+    font-size: 1.02rem;
+    line-height: 1.75;
+    text-align: left;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 0 18px rgba(255, 150, 60, 0.08);
   }
 </style>
 """
@@ -341,6 +415,52 @@ def get_creator_reply(prompt: str, lang: str = "ar") -> str | None:
     return random.choice(replies.get(lang, replies["en"]))
 
 
+def resolve_gemini_key(user_key: str = "") -> str:
+    """قراءة مفتاح Gemini API من إدخال المستخدم أو st.secrets أو متغير البيئة."""
+    if user_key and user_key.strip():
+        return user_key.strip()
+    try:
+        if "GEMINI_API_KEY" in st.secrets and st.secrets["GEMINI_API_KEY"]:
+            return str(st.secrets["GEMINI_API_KEY"]).strip()
+    except Exception:
+        pass
+    return os.environ.get("GEMINI_API_KEY", "").strip()
+
+
+def generate_gemini_reply(prompt: str, lang: str, uploaded_media=None, user_key: str = "") -> str | None:
+    """استدعاء Gemini API للرد الذكي وتحليل الصور."""
+    api_key = resolve_gemini_key(user_key)
+    if not api_key or not HAS_GENAI:
+        return None
+    try:
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel(
+            model_name="gemini-2.5-flash",
+            system_instruction=(
+                "You are NOX AI, a sharp, elegant cognitive assistant created by Lords Dark / Abdulhamid. "
+                "Reply clearly, concisely, and match the user's language."
+            ),
+        )
+        content = [prompt if prompt else "Analyze the attached file."]
+        if uploaded_media is not None:
+            mime = (uploaded_media.type or "").lower()
+            if mime.startswith("image/"):
+                from PIL import Image
+                uploaded_media.seek(0)
+                content.append(Image.open(uploaded_media))
+            else:
+                uploaded_media.seek(0)
+                raw = uploaded_media.read(8000).decode("utf-8", errors="ignore")
+                if raw.strip():
+                    content.append(f"Attached file ({uploaded_media.name}):\n{raw}")
+        resp = model.generate_content(content)
+        if resp and getattr(resp, "text", None):
+            return resp.text
+    except Exception as exc:
+        return f"⚠️ Gemini API error: `{exc}`"
+    return None
+
+
 for key, default in {
     "auth": False,
     "email": "",
@@ -350,6 +470,7 @@ for key, default in {
     "lang": "Auto",
     "show_login": False,
     "pending_prompt": "",
+    "gemini_key": "",
 }.items():
     if key not in st.session_state:
         st.session_state[key] = default
@@ -433,6 +554,12 @@ with st.sidebar:
         chat_keys,
         index=chat_keys.index(st.session_state.current_chat),
     )
+    st.session_state.gemini_key = st.text_input(
+        "Gemini API Key (optional)",
+        value=st.session_state.gemini_key,
+        type="password",
+        help="Or add GEMINI_API_KEY in Streamlit Cloud Secrets.",
+    )
 
 msgs = st.session_state.chats[st.session_state.current_chat]
 
@@ -456,7 +583,23 @@ if not msgs:
             st.rerun()
 else:
     for m in msgs:
-        st.chat_message(m["role"]).write(m["content"])
+        safe_text = (
+            str(m["content"])
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\n", "<br>")
+        )
+        if m["role"] == "user":
+            st.markdown(
+                f"<div class='nox-msg-row-user'><div class='nox-bubble-user'>{safe_text}</div><div class='nox-avatar-human'>🧑</div></div>",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f"<div class='nox-msg-row-bot'><div class='nox-avatar-bot-n'>N</div><div class='nox-bubble-bot'>{safe_text}</div></div>",
+                unsafe_allow_html=True,
+            )
 
 st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
@@ -495,6 +638,7 @@ if submitted and (prompt or uploaded_media is not None):
     reply = (
         solve_with_steps(prompt, lang)
         or get_creator_reply(prompt, lang)
+        or generate_gemini_reply(prompt, lang, uploaded_media, st.session_state.gemini_key)
         or {
             "ar": f"تم استلام طلبك: «{prompt}». أضف GEMINI_API_KEY في Secrets لتفعيل التحليل الكامل والصور.",
             "en": f"Received: “{prompt}”. Add GEMINI_API_KEY in Secrets for full AI & Vision.",
