@@ -434,28 +434,37 @@ def generate_gemini_reply(prompt: str, lang: str, uploaded_media=None, user_key:
         return None
     try:
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(
-            model_name="gemini-2.5-flash",
-            system_instruction=(
-                "You are NOX AI, a sharp, elegant cognitive assistant created by Lords Dark / Abdulhamid. "
-                "Reply clearly, concisely, and match the user's language."
-            ),
-        )
-        content = [prompt if prompt else "Analyze the attached file."]
-        if uploaded_media is not None:
-            mime = (uploaded_media.type or "").lower()
-            if mime.startswith("image/"):
-                from PIL import Image
-                uploaded_media.seek(0)
-                content.append(Image.open(uploaded_media))
-            else:
-                uploaded_media.seek(0)
-                raw = uploaded_media.read(8000).decode("utf-8", errors="ignore")
-                if raw.strip():
-                    content.append(f"Attached file ({uploaded_media.name}):\n{raw}")
-        resp = model.generate_content(content)
-        if resp and getattr(resp, "text", None):
-            return resp.text
+        model_candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+        resp = None
+        last_exc = None
+        for model_name in model_candidates:
+            try:
+                model = genai.GenerativeModel(
+                    model_name=model_name,
+                    system_instruction=(
+                        "You are NOX AI, a sharp, elegant cognitive assistant created by Lords Dark / Abdulhamid. "
+                        "Reply clearly, concisely, and match the user's language."
+                    ),
+                )
+                content = [prompt if prompt else "Analyze the attached file."]
+                if uploaded_media is not None:
+                    mime = (uploaded_media.type or "").lower()
+                    if mime.startswith("image/"):
+                        from PIL import Image
+                        uploaded_media.seek(0)
+                        content.append(Image.open(uploaded_media))
+                    else:
+                        uploaded_media.seek(0)
+                        raw = uploaded_media.read(8000).decode("utf-8", errors="ignore")
+                        if raw.strip():
+                            content.append(f"Attached file ({uploaded_media.name}):\n{raw}")
+                resp = model.generate_content(content)
+                if resp and getattr(resp, "text", None):
+                    return resp.text
+            except Exception as exc:
+                last_exc = exc
+        if last_exc is not None:
+            return f"⚠️ Gemini API error: `{last_exc}`"
     except Exception as exc:
         return f"⚠️ Gemini API error: `{exc}`"
     return None
