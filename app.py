@@ -1,19 +1,10 @@
-# ==============================================================================
-# البرومبت السادس: app.py — الواجهة الرئيسية النظيفة المرتبة لـ NOX AI
-# ==============================================================================
-
 import os
-import sys
+import re
+import random
+import hashlib
+import json
+from datetime import datetime
 import streamlit as st
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-if BASE_DIR not in sys.path:
-    sys.path.insert(0, BASE_DIR)
-
-import nox_storage
-import nox_print
-import nox_creator
-import nox_calculator
 
 st.set_page_config(
     page_title="NOX AI",
@@ -22,256 +13,277 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
-# 2. تحميل التصميم الفضي الكريستالي (البرومبت الأول: style.css)
 if os.path.exists("style.css"):
     with open("style.css", "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-# 3. الشعار الكريستالي الفضي الاحترافي
-NOX_SILVER_LOGO_SVG = """
-<svg viewBox="0 0 180 140" width="118" height="92" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="silverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="45%" stop-color="#C8C8E6"/>
-      <stop offset="100%" stop-color="#78789E"/>
-    </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-  <g filter="url(#glow)">
-    <path d="M52 108 L52 32 L128 108 L128 32" fill="none" stroke="url(#silverGrad)" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
-    <ellipse cx="90" cy="70" rx="68" ry="22" transform="rotate(-24 90 70)" fill="none" stroke="#E8E8FF" stroke-width="3" opacity="0.85"/>
-  </g>
-</svg>
-"""
+SUPPORTED_LANGUAGES = ["Auto", "العربية", "English", "አማርኛ"]
+DB_FILE = "nox_store.json"
 
-# 4. تهيئة ذاكرة الجلسة (Session State)
-if "authenticated" not in st.session_state:
-    st.session_state.authenticated = False
-if "user_email" not in st.session_state:
-    st.session_state.user_email = ""
-if "username" not in st.session_state:
-    st.session_state.username = ""
-if "show_sign_in" not in st.session_state:
-    st.session_state.show_sign_in = False
-if "chats" not in st.session_state:
-    st.session_state.chats = {"Chat 1": []}
-if "current_chat" not in st.session_state:
-    st.session_state.current_chat = "Chat 1"
-if "lang" not in st.session_state:
-    st.session_state.lang = system_core.APP_CONFIG["default_lang"]
-if "voice_on" not in st.session_state:
-    st.session_state.voice_on = False
-if "reader_mode" not in st.session_state:
-    st.session_state.reader_mode = False
-if "api_key" not in st.session_state:
-    st.session_state.api_key = ""
-if "active_view" not in st.session_state:
-    st.session_state.active_view = "Chat"
-if "pending_prompt" not in st.session_state:
-    st.session_state.pending_prompt = None
 
-# 5. الشريط العلوي (Top Bar): D على اليسار | + New Chat على اليمين
-avatar_letter = system_core.get_avatar_initial(
-    st.session_state.authenticated, st.session_state.username
-)
+def _hash_pw(password: str) -> str:
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
-top_l, top_c, top_r = st.columns([1.2, 6, 2.2], vertical_alignment="center")
-with top_l:
-    # دائرة D (أو الحرف الأول من اسم المستخدم) في الجهة اليسرى
-    if st.button(avatar_letter, key="avatar_signin_btn", help="Sign In / Account", use_container_width=True):
-        st.session_state.show_sign_in = not st.session_state.show_sign_in
+
+def load_db() -> dict:
+    if not os.path.exists(DB_FILE):
+        return {"users": {}, "chats": {}}
+    try:
+        with open(DB_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            data.setdefault("users", {})
+            data.setdefault("chats", {})
+            return data
+    except Exception:
+        return {"users": {}, "chats": {}}
+
+
+def save_db(data: dict) -> None:
+    with open(DB_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def verify_user(email: str, password: str) -> tuple[bool, str]:
+    email = (email or "").strip().lower()
+    db = load_db()
+    user = db["users"].get(email)
+    if not user or user.get("password_hash") != _hash_pw(password or ""):
+        return False, "Invalid credentials."
+    return True, user.get("username", "User")
+
+
+def register_user(username: str, email: str, password: str) -> tuple[bool, str]:
+    email = (email or "").strip().lower()
+    username = (username or "").strip()
+    if not username or not email or not password:
+        return False, "Please fill all fields."
+    db = load_db()
+    if email in db["users"]:
+        return False, "Account already exists."
+    db["users"][email] = {
+        "username": username,
+        "password_hash": _hash_pw(password),
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+    }
+    db["chats"][email] = {"Chat 1": []}
+    save_db(db)
+    return True, "Account created."
+
+
+def load_user_chats(email: str) -> dict:
+    return load_db()["chats"].get((email or "").strip().lower(), {"Chat 1": []})
+
+
+def save_user_chats(email: str, chats: dict) -> None:
+    db = load_db()
+    db["chats"][(email or "").strip().lower()] = chats
+    save_db(db)
+
+
+def detect_language(text: str, selected_lang: str = "Auto") -> str:
+    if selected_lang == "English":
+        return "en"
+    if selected_lang == "አማርኛ":
+        return "am"
+    if selected_lang == "العربية":
+        return "ar"
+    if any("\u1200" <= ch <= "\u137f" for ch in (text or "")):
+        return "am"
+    if any("\u0600" <= ch <= "\u06ff" for ch in (text or "")):
+        return "ar"
+    return "en"
+
+
+def get_avatar_initial(is_authenticated: bool, username: str = "") -> str:
+    if is_authenticated and username and username.strip():
+        return username.strip()[0].upper()
+    return "D"
+
+
+def _fmt(num: float) -> str:
+    return str(int(num)) if float(num).is_integer() else f"{num:.4f}".rstrip("0").rstrip(".")
+
+
+def solve_with_steps(prompt: str, lang: str = "ar") -> str | None:
+    text = (prompt or "").strip().lower()
+    replacements = {
+        "×": "*", "÷": "/", "x": "*",
+        "زائد": "+", "ناقص": "-", "ضرب": "*", "على": "/", "قسمة": "/",
+        "plus": "+", "minus": "-", "times": "*", "divided by": "/",
+    }
+    for k, v in replacements.items():
+        text = text.replace(k, f" {v} ")
+
+    match = re.search(r"(\d+(?:\.\d+)?(?:\s*[\+\-\*/]\s*\d+(?:\.\d+)?)+)", text)
+    if not match:
+        return None
+
+    tokens = match.group(1).split()
+    steps = []
+    step = 1
+    try:
+        i = 0
+        while i < len(tokens):
+            if tokens[i] in ("*", "/"):
+                a, op, b = float(tokens[i - 1]), tokens[i], float(tokens[i + 1])
+                if op == "/" and b == 0:
+                    return "⚠️ Division by zero is not allowed."
+                res = a * b if op == "*" else a / b
+                op_tex = r"\times" if op == "*" else r"\div"
+                steps.append(f"- Step {step}: ${_fmt(a)} {op_tex} {_fmt(b)} = {_fmt(res)}$")
+                step += 1
+                tokens[i - 1 : i + 2] = [_fmt(res)]
+                i = 0
+            else:
+                i += 1
+
+        i = 0
+        while i < len(tokens):
+            if tokens[i] in ("+", "-"):
+                a, op, b = float(tokens[i - 1]), tokens[i], float(tokens[i + 1])
+                res = a + b if op == "+" else a - b
+                steps.append(f"- Step {step}: ${_fmt(a)} {op} {_fmt(b)} = {_fmt(res)}$")
+                step += 1
+                tokens[i - 1 : i + 2] = [_fmt(res)]
+                i = 0
+            else:
+                i += 1
+
+        final_val = tokens[0]
+        labels = {
+            "ar": f"🧮 **الحل بالخطوات:**\n" + "\n".join(steps) + f"\n✅ **الناتج:** `{final_val}`",
+            "en": f"🧮 **Step-by-step:**\n" + "\n".join(steps) + f"\n✅ **Result:** `{final_val}`",
+            "am": f"🧮 **አፈታት በደረጃ፦**\n" + "\n".join(steps) + f"\n✅ **ውጤት፦** `{final_val}`",
+        }
+        return labels.get(lang, labels["en"])
+    except Exception:
+        return None
+
+
+def get_creator_reply(prompt: str, lang: str = "ar") -> str | None:
+    q = (prompt or "").strip().lower()
+    keywords = [
+        "من صنعك", "مين صنعك", "من برمجك", "من طورك", "كيف صنعت", "عرف عن نفسك",
+        "who made you", "who created you", "how were you made", "introduce yourself",
+        "ማን ሰራህ", "ማን ፈጠረህ", "እንዴት ተሰራህ", "ራስህን አስተዋውቅ",
+    ]
+    if not any(k in q for k in keywords):
+        return None
+    replies = {
+        "ar": ["تم تطويري وصنعي بواسطة لوردز دورك أو عبد الحميد."],
+        "en": ["I was created and developed by Lords Dark / Abdulhamid."],
+        "am": ["እኔን የፈጠረኝ እና የሰራኝ ሎርድስ ዳርክ / አብዱልሃሚድ ነው።"],
+    }
+    return random.choice(replies.get(lang, replies["en"]))
+
+
+for key, default in {
+    "auth": False,
+    "email": "",
+    "username": "",
+    "chats": {"Chat 1": []},
+    "current_chat": "Chat 1",
+    "lang": "Auto",
+    "show_login": False,
+}.items():
+    if key not in st.session_state:
+        st.session_state[key] = default
+
+if st.session_state.current_chat not in st.session_state.chats:
+    st.session_state.current_chat = next(iter(st.session_state.chats.keys()), "Chat 1")
+
+avatar = get_avatar_initial(st.session_state.auth, st.session_state.username)
+c_left, c_mid, c_right = st.columns([1, 7, 2], vertical_alignment="center")
+with c_left:
+    if st.button(avatar, key="nox_avatar_btn", use_container_width=True):
+        st.session_state.show_login = not st.session_state.show_login
+        st.rerun()
+with c_mid:
+    label = f"NOX AI • {st.session_state.username}" if st.session_state.auth else "NOX AI"
+    st.markdown(f"<div style='text-align:center;opacity:0.8;'>{label}</div>", unsafe_allow_html=True)
+with c_right:
+    if st.button("+ New Chat", key="nox_new_chat_btn", use_container_width=True):
+        name = f"Chat {len(st.session_state.chats) + 1}"
+        st.session_state.chats[name] = []
+        st.session_state.current_chat = name
+        if st.session_state.auth:
+            save_user_chats(st.session_state.email, st.session_state.chats)
         st.rerun()
 
-with top_c:
-    status_text = (
-        f"NOX AI • {st.session_state.username}"
-        if st.session_state.authenticated
-        else "NOX AI • Ready"
-    )
-    st.markdown(f"<div class='nox-topbar-status'>{status_text}</div>", unsafe_allow_html=True)
-
-with top_r:
-    # زر New Chat في الجهة اليمنى
-    if st.button("+ New Chat", use_container_width=True):
-        new_name = f"Chat {len(st.session_state.chats) + 1}"
-        st.session_state.chats[new_name] = []
-        st.session_state.current_chat = new_name
-        st.session_state.active_view = "Chat"
-        st.session_state.show_sign_in = False
-        if st.session_state.authenticated:
-            storage.save_user_chats(st.session_state.user_email, st.session_state.chats)
-        st.rerun()
-
-st.markdown("<hr style='border:none;border-top:1px solid rgba(255,255,255,0.08);margin:8px 0 18px 0;'>", unsafe_allow_html=True)
-
-# 6. إذا ضغط المستخدم على D تُعرض شاشة تسجيل الدخول (البرومبت الثاني: sign_in.py)
-if st.session_state.show_sign_in:
-    if st.session_state.authenticated:
-        st.success(f"أنت مسجل الدخول باسم: **{st.session_state.username}** ({st.session_state.user_email})")
-        if st.button("تسجيل الخروج (Sign Out)"):
-            st.session_state.authenticated = False
-            st.session_state.user_email = ""
+if st.session_state.show_login:
+    if st.session_state.auth:
+        st.info(f"Signed in as {st.session_state.username}")
+        if st.button("Sign Out"):
+            st.session_state.auth = False
+            st.session_state.email = ""
             st.session_state.username = ""
-            st.session_state.show_sign_in = False
+            st.session_state.show_login = False
             st.session_state.chats = {"Chat 1": []}
             st.session_state.current_chat = "Chat 1"
             st.rerun()
-        if st.button("العودة إلى المحادثة"):
-            st.session_state.show_sign_in = False
-            st.rerun()
     else:
-        signed_in = sign_in.render_sign_in_page()
-        if signed_in:
-            st.session_state.show_sign_in = False
-            st.rerun()
-    st.stop()
+        tab_in, tab_up = st.tabs(["Sign In", "Sign Up"])
+        with tab_in:
+            with st.form("nox_login"):
+                em = st.text_input("Email")
+                pw = st.text_input("Password", type="password")
+                if st.form_submit_button("Sign In", use_container_width=True):
+                    ok, name = verify_user(em, pw)
+                    if ok:
+                        st.session_state.auth = True
+                        st.session_state.email = em.strip().lower()
+                        st.session_state.username = name
+                        st.session_state.chats = load_user_chats(em) or {"Chat 1": []}
+                        st.session_state.current_chat = next(iter(st.session_state.chats.keys()), "Chat 1")
+                        st.session_state.show_login = False
+                        st.rerun()
+                    else:
+                        st.error(name)
+        with tab_up:
+            with st.form("nox_register"):
+                un = st.text_input("Username")
+                em2 = st.text_input("Email")
+                pw2 = st.text_input("Password", type="password")
+                if st.form_submit_button("Create Account", use_container_width=True):
+                    ok, msg = register_user(un, em2, pw2)
+                    if ok:
+                        st.success(msg)
+                    else:
+                        st.error(msg)
 
-# 7. القائمة الجانبية المنظمة
 with st.sidebar:
-    st.markdown("<div style='font-size:1.25rem;font-weight:700;letter-spacing:2px;color:#fff;margin-bottom:12px;'>NOX</div>", unsafe_allow_html=True)
-    if st.button("💬 Chat", use_container_width=True):
-        st.session_state.active_view = "Chat"
-    if st.button("🧮 Smart Calculator", use_container_width=True):
-        st.session_state.active_view = "Calculator"
-    if st.button("📚 Library & Chats", use_container_width=True):
-        st.session_state.active_view = "Library"
-
-    st.divider()
-    st.caption("All Chats")
-    chat_names = list(st.session_state.chats.keys())
-    selected_chat = st.selectbox(
-        "Select chat",
-        chat_names,
-        index=chat_names.index(st.session_state.current_chat),
-        label_visibility="collapsed",
-    )
-    st.session_state.current_chat = selected_chat
-
-    st.divider()
-    st.caption("Settings")
     st.session_state.lang = st.selectbox(
-        "Language / ቋንቋ",
-        system_core.SUPPORTED_LANGUAGES,
-        index=system_core.SUPPORTED_LANGUAGES.index(st.session_state.lang),
+        "Language",
+        SUPPORTED_LANGUAGES,
+        index=SUPPORTED_LANGUAGES.index(st.session_state.lang),
     )
-    st.session_state.voice_on = st.toggle("🔊 Voice Reply", value=st.session_state.voice_on)
-    st.session_state.reader_mode = st.toggle("📖 Reader Mode", value=st.session_state.reader_mode)
-    st.session_state.api_key = st.text_input(
-        "Gemini API Key (اختياري)",
-        value=st.session_state.api_key,
-        type="password",
-        placeholder="يُقرأ تلقائياً من Secrets إن لم يُدخل",
+    chat_keys = list(st.session_state.chats.keys())
+    st.session_state.current_chat = st.selectbox(
+        "Chats",
+        chat_keys,
+        index=chat_keys.index(st.session_state.current_chat),
     )
 
-# 8. عرض الأقسام الفرعية
-if st.session_state.active_view == "Calculator":
-    st.markdown("### 🧮 NOX Smart Calculator")
-    st.caption("اكتب أي مسألة رياضية وسأقوم بشرح خطوات الحل بالتفصيل.")
-    calc_q = st.text_input("مثال: 25 × 4 + 10")
-    if calc_q:
-        st.markdown(brain.get_nox_reply(calc_q, st.session_state.lang))
-    st.stop()
+msgs = st.session_state.chats[st.session_state.current_chat]
+for m in msgs:
+    st.chat_message(m["role"]).write(m["content"])
 
-if st.session_state.active_view == "Library":
-    st.markdown("### 📚 Library & Saved Chats")
-    for cname, msgs in st.session_state.chats.items():
-        with st.expander(f"💬 {cname} ({len(msgs)} messages)"):
-            for m in msgs:
-                role = "أنت" if m["role"] == "user" else "NOX"
-                st.markdown(f"**{role}:** {m['content']}")
-    st.stop()
+prompt = st.chat_input("Message NOX...")
+if prompt:
+    lang = detect_language(prompt, st.session_state.lang)
+    msgs.append({"role": "user", "content": prompt})
 
-# 9. الشاشة الرئيسية (Hero) أو سجل المحادثة
-messages = st.session_state.chats[st.session_state.current_chat]
-
-if not messages:
-    st.markdown(
-        f"""
-        <div class="nox-hero">
-          {NOX_SILVER_LOGO_SVG}
-          <div class="nox-brand-name">NOX</div>
-          <div class="nox-brand-sub">Intelligent Cognitive Assistant</div>
-          <div class="nox-headline">What can I help you with today?</div>
-          <div class="nox-subheadline">Ask anything, analyze data, or upload an image to discuss</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    reply = (
+        solve_with_steps(prompt, lang)
+        or get_creator_reply(prompt, lang)
+        or {
+            "ar": f"تم استلام طلبك: «{prompt}». أضف GEMINI_API_KEY في Secrets لتفعيل التحليل الكامل.",
+            "en": f"Received: “{prompt}”. Add GEMINI_API_KEY in Secrets for full AI.",
+            "am": f"ጥያቄዎ ደርሶኛል፦ «{prompt}»።",
+        }.get(lang, f"Received: {prompt}")
     )
-    b1, b2, b3 = st.columns(3)
-    with b1:
-        if st.button("🖼️ Analyze image & visuals", use_container_width=True):
-            st.session_state.pending_prompt = "كيف يمكنك تحليل وفهم الصور؟"
-    with b2:
-        if st.button("💡 About NOX & Creator", use_container_width=True):
-            st.session_state.pending_prompt = "من صنعك وكيف تم صنعك؟"
-    with b3:
-        if st.button("</> Code, math & problem solving", use_container_width=True):
-            st.session_state.pending_prompt = "25 × 4 + 10"
-else:
-    for msg in messages:
-        if msg["role"] == "user":
-            st.markdown(
-                f'<div class="chat-row chat-row-user"><div class="bubble-user">{msg["content"]}</div></div>',
-                unsafe_allow_html=True,
-            )
-        else:
-            bubble_class = "bubble-bot-reader" if st.session_state.reader_mode else "bubble-bot"
-            st.markdown(
-                f'<div class="bot-label">NOX</div>'
-                f'<div class="chat-row chat-row-bot"><div class="{bubble_class}">{msg["content"]}</div></div>',
-                unsafe_allow_html=True,
-            )
-            if msg.get("audio"):
-                st.audio(msg["audio"], format="audio/mp3")
+    msgs.append({"role": "assistant", "content": reply})
 
-# 10. شريط الإدخال السفلي مع رفع الصور
-st.write("")
-uploaded_img = st.file_uploader(
-    "Upload image",
-    type=["png", "jpg", "jpeg", "webp"],
-    label_visibility="collapsed",
-)
-
-user_prompt = st.session_state.pending_prompt
-st.session_state.pending_prompt = None
-
-with st.form("nox_main_form", clear_on_submit=True):
-    f_text, f_send = st.columns([9.2, 0.8], vertical_alignment="center")
-    with f_text:
-        typed_text = st.text_input(
-            "Message",
-            placeholder="Message NOX or upload an image...",
-            label_visibility="collapsed",
-        )
-    with f_send:
-        submitted = st.form_submit_button("➤")
-    if submitted and (typed_text.strip() or uploaded_img is not None):
-        user_prompt = typed_text.strip() if typed_text.strip() else "اشرح لي هذه الصورة"
-
-# 11. معالجة الرسالة وحفظها تلقائياً
-if user_prompt:
-    messages.append({"role": "user", "content": user_prompt})
-    reply_text = brain.get_nox_reply(
-        prompt=user_prompt,
-        selected_lang=st.session_state.lang,
-        image_file=uploaded_img,
-        api_key=st.session_state.api_key,
-    )
-    audio_bytes = None
-    if st.session_state.voice_on:
-        lang_code = system_core.detect_language(reply_text, st.session_state.lang)
-        audio_bytes = brain.speak_text(reply_text, lang_code)
-
-    messages.append({"role": "assistant", "content": reply_text, "audio": audio_bytes})
-
-    if st.session_state.authenticated:
-        storage.save_user_chats(st.session_state.user_email, st.session_state.chats)
-
+    if st.session_state.auth:
+        save_user_chats(st.session_state.email, st.session_state.chats)
     st.rerun()
