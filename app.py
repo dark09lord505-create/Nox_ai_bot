@@ -705,6 +705,15 @@ else:
                     st.audio(audio_bytes, format="audio/mp3")
                 else:
                     st.caption("⚠️ Voice synthesis unavailable for this message.")
+
+uploaded_media = None
+with st.expander("🖼️ Upload image or file", expanded=False):
+    uploaded_media = st.file_uploader(
+        "Attach an image or text file",
+        type=["png", "jpg", "jpeg", "webp", "txt", "md", "py", "json", "csv"],
+        key="nox_media_uploader",
+    )
+
 with st.form("nox_composer_form", clear_on_submit=True):
     f_mid, f_right = st.columns([9, 1.2], vertical_alignment="center")
     with f_mid:
