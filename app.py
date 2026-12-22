@@ -14,6 +14,11 @@ import nox_storage
 import nox_print
 import nox_creator
 import nox_calculator
+
+st.set_page_config(
+    page_title="NOX AI",
+    page_icon="✨",
+    layout="wide",
     initial_sidebar_state="auto",
 )
 
