@@ -13,6 +13,132 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
+NOX_CRYSTAL_LOGO_SVG = """
+<svg viewBox="0 0 180 140" width="128" height="100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="noxMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#c9cbe8"/>
+      <stop offset="100%" stop-color="#7c7fa8"/>
+    </linearGradient>
+    <filter id="noxGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#noxGlow)">
+    <polygon points="56,22 76,22 118,86 118,22 134,22 134,116 114,116 72,52 72,116 56,116"
+             fill="url(#noxMetal)" stroke="#eef0ff" stroke-width="1.5"/>
+    <ellipse cx="94" cy="70" rx="64" ry="20" transform="rotate(-24 94 70)"
+             fill="none" stroke="url(#noxMetal)" stroke-width="3.2" opacity="0.9"/>
+  </g>
+</svg>
+"""
+
+CRYSTAL_CSS = """
+<style>
+  .stApp {
+    background: radial-gradient(circle at 50% 24%, #252631 0%, #121319 52%, #0b0c10 100%) !important;
+    color: #f4f5f8 !important;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  #MainMenu, footer { visibility: hidden; }
+  section[data-testid="stSidebar"] {
+    background-color: #0e0f14 !important;
+    border-right: 1px solid rgba(255,255,255,0.08) !important;
+  }
+  .nox-header-divider {
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    margin: 6px 0 18px 0;
+  }
+  .nox-status-pill {
+    text-align: center;
+    color: rgba(244,245,248,0.72);
+    font-size: 0.9rem;
+    padding-top: 8px;
+  }
+  .nox-avatar-circle {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #3a3c4d, #171820);
+    border: 1.5px solid rgba(220,224,255,0.55);
+    box-shadow: 0 0 14px rgba(190,196,255,0.22);
+    color: #ffffff; font-weight: 700; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-left: auto;
+  }
+  .nox-hero-wrap {
+    text-align: center;
+    max-width: 780px;
+    margin: 2.5vh auto 2vh auto;
+  }
+  .nox-wordmark {
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: 8px;
+    margin-top: -6px;
+    background: linear-gradient(180deg, #ffffff 0%, #cfd2f0 55%, #8d91b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .nox-submark {
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .nox-main-title {
+    font-size: 1.85rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+  .nox-sub-title {
+    font-size: 0.98rem;
+    color: rgba(255,255,255,0.62);
+    margin-bottom: 26px;
+  }
+  div.stButton > button {
+    background: linear-gradient(180deg, rgba(44,46,58,0.88) 0%, rgba(24,25,33,0.95) 100%) !important;
+    color: #f3f4f8 !important;
+    border: 1px solid rgba(255,255,255,0.16) !important;
+    border-radius: 16px !important;
+    padding: 10px 16px !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
+  }
+  div.stButton > button:hover {
+    border-color: rgba(215,220,255,0.55) !important;
+  }
+  div[data-testid="stForm"] {
+    background: linear-gradient(180deg, rgba(42,44,54,0.92), rgba(25,26,34,0.96)) !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255,255,255,0.18) !important;
+    padding: 6px 14px !important;
+    box-shadow: 0 10px 32px rgba(0,0,0,0.45) !important;
+  }
+  div[data-testid="stTextInput"] input {
+    background: transparent !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  div[data-testid="stFormSubmitButton"] > button {
+    background: linear-gradient(135deg, #d8dcf8 0%, #8e93ba 100%) !important;
+    color: #101117 !important;
+    font-weight: 800 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+  }
+</style>
+"""
+st.markdown(CRYSTAL_CSS, unsafe_allow_html=True)
+
 if os.path.exists("style.css"):
     with open("style.css", "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
@@ -185,6 +311,7 @@ for key, default in {
     "current_chat": "Chat 1",
     "lang": "Auto",
     "show_login": False,
+    "pending_prompt": "",
 }.items():
     if key not in st.session_state:
         st.session_state[key] = default
@@ -193,22 +320,23 @@ if st.session_state.current_chat not in st.session_state.chats:
     st.session_state.current_chat = next(iter(st.session_state.chats.keys()), "Chat 1")
 
 avatar = get_avatar_initial(st.session_state.auth, st.session_state.username)
-c_left, c_mid, c_right = st.columns([1, 7, 2], vertical_alignment="center")
-with c_left:
-    if st.button(avatar, key="nox_avatar_btn", use_container_width=True):
-        st.session_state.show_login = not st.session_state.show_login
-        st.rerun()
-with c_mid:
-    label = f"NOX AI • {st.session_state.username}" if st.session_state.auth else "NOX AI"
-    st.markdown(f"<div style='text-align:center;opacity:0.8;'>{label}</div>", unsafe_allow_html=True)
-with c_right:
-    if st.button("+ New Chat", key="nox_new_chat_btn", use_container_width=True):
+h1, h2, h3 = st.columns([2.2, 6, 1.4], vertical_alignment="center")
+with h1:
+    if st.button("+ New Chat", key="nox_top_new_chat"):
         name = f"Chat {len(st.session_state.chats) + 1}"
         st.session_state.chats[name] = []
         st.session_state.current_chat = name
         if st.session_state.auth:
             save_user_chats(st.session_state.email, st.session_state.chats)
         st.rerun()
+with h2:
+    conn_label = f"NOX AI • {st.session_state.username}" if st.session_state.auth else "NOX AI • Connected"
+    st.markdown(f"<div class='nox-status-pill'>{conn_label}</div>", unsafe_allow_html=True)
+with h3:
+    if st.button(avatar, key="nox_top_avatar", use_container_width=True):
+        st.session_state.show_login = not st.session_state.show_login
+        st.rerun()
+st.markdown("<div class='nox-header-divider'></div>", unsafe_allow_html=True)
 
 if st.session_state.show_login:
     if st.session_state.auth:
@@ -263,13 +391,61 @@ with st.sidebar:
         chat_keys,
         index=chat_keys.index(st.session_state.current_chat),
     )
+    uploaded_img = st.file_uploader("Upload image", type=["png", "jpg", "jpeg", "webp"])
 
 msgs = st.session_state.chats[st.session_state.current_chat]
-for m in msgs:
-    st.chat_message(m["role"]).write(m["content"])
 
-prompt = st.chat_input("Message NOX...")
-if prompt:
+if not msgs:
+    st.markdown(
+        f"""
+        <div class="nox-hero-wrap">
+            {NOX_CRYSTAL_LOGO_SVG}
+            <div class="nox-wordmark">NOX</div>
+            <div class="nox-submark">INTELLIGENT COGNITIVE ASSISTANT</div>
+            <div class="nox-main-title">What can I help you with today?</div>
+            <div class="nox-sub-title">Ask anything, analyze data, or upload an image to discuss</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    c_a, c_b, c_c = st.columns(3)
+    with c_a:
+        if st.button("🖼️ Analyze image & visuals", use_container_width=True):
+            st.session_state.pending_prompt = "Analyze this image in detail"
+            st.rerun()
+    with c_b:
+        if st.button("💡 Brainstorm & plan ideas", use_container_width=True):
+            st.session_state.pending_prompt = "Brainstorm 3 creative project ideas"
+            st.rerun()
+    with c_c:
+        if st.button("</> Code, math & problem solving", use_container_width=True):
+            st.session_state.pending_prompt = "25 * 4 + 10"
+            st.rerun()
+else:
+    for m in msgs:
+        st.chat_message(m["role"]).write(m["content"])
+
+st.markdown("<div style='height:18px;'></div>", unsafe_allow_html=True)
+with st.form("nox_composer_form", clear_on_submit=True):
+    f_left, f_mid, f_right = st.columns([1.2, 8.2, 1.2], vertical_alignment="center")
+    with f_left:
+        st.markdown("<div style='text-align:center;opacity:0.75;'>🖼️ 📎</div>", unsafe_allow_html=True)
+    with f_mid:
+        typed_prompt = st.text_input(
+            "Message",
+            placeholder="Message NOX or upload an image...",
+            label_visibility="collapsed",
+        )
+    with f_right:
+        submitted = st.form_submit_button("➤")
+
+prompt = typed_prompt.strip() if typed_prompt else ""
+if not prompt and st.session_state.pending_prompt:
+    prompt = st.session_state.pending_prompt
+    st.session_state.pending_prompt = ""
+    submitted = True
+
+if submitted and prompt:
     lang = detect_language(prompt, st.session_state.lang)
     msgs.append({"role": "user", "content": prompt})
 
@@ -277,8 +453,8 @@ if prompt:
         solve_with_steps(prompt, lang)
         or get_creator_reply(prompt, lang)
         or {
-            "ar": f"تم استلام طلبك: «{prompt}». أضف GEMINI_API_KEY في Secrets لتفعيل التحليل الكامل.",
-            "en": f"Received: “{prompt}”. Add GEMINI_API_KEY in Secrets for full AI.",
+            "ar": f"تم استلام طلبك: «{prompt}». أضف GEMINI_API_KEY في Secrets لتفعيل التحليل الكامل والصور.",
+            "en": f"Received: “{prompt}”. Add GEMINI_API_KEY in Secrets for full AI & Vision.",
             "am": f"ጥያቄዎ ደርሶኛል፦ «{prompt}»።",
         }.get(lang, f"Received: {prompt}")
     )
