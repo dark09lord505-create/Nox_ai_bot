@@ -69,6 +69,30 @@ CRYSTAL_CSS = """
     display: flex; align-items: center; justify-content: center;
     margin-left: auto;
   }
+  /* إجبار زر الأفاتار العلوي على أن يكون دائرياً حقيقياً في مكانه */
+  button[data-testid="stBaseButton-secondary"][aria-label],
+  .nox-avatar-slot div.stButton > button {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    border-radius: 999px !important;
+    padding: 0 !important;
+    margin-left: auto !important;
+    background: radial-gradient(circle at 30% 30%, #3b3d4f, #16171f) !important;
+    border: 1.5px solid rgba(225, 228, 255, 0.55) !important;
+    box-shadow: 0 0 16px rgba(190, 196, 255, 0.22) !important;
+    font-weight: 700 !important;
+  }
+  /* زر + New Chat واقعي ومتناسق في الشريط العلوي */
+  .nox-newchat-slot div.stButton > button {
+    border-radius: 12px !important;
+    padding: 8px 14px !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    background: rgba(32, 34, 44, 0.92) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    white-space: nowrap !important;
+  }
   .nox-hero-wrap {
     text-align: center;
     max-width: 780px;
@@ -105,25 +129,39 @@ CRYSTAL_CSS = """
     background: linear-gradient(180deg, rgba(44,46,58,0.88) 0%, rgba(24,25,33,0.95) 100%) !important;
     color: #f3f4f8 !important;
     border: 1px solid rgba(255,255,255,0.16) !important;
-    border-radius: 16px !important;
+    border-radius: 14px !important;
     padding: 10px 16px !important;
     box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
   }
   div.stButton > button:hover {
     border-color: rgba(215,220,255,0.55) !important;
   }
+  /* شريط رفع الصور والملفات الموحد فوق خانة الكتابة */
+  .nox-upload-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 auto 8px auto;
+    padding: 4px 10px;
+    border-radius: 14px;
+    background: rgba(24, 25, 33, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  /* صندوق إدخال واقعي يشبه التطبيقات الحديثة */
   div[data-testid="stForm"] {
-    background: linear-gradient(180deg, rgba(42,44,54,0.92), rgba(25,26,34,0.96)) !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(255,255,255,0.18) !important;
-    padding: 6px 14px !important;
-    box-shadow: 0 10px 32px rgba(0,0,0,0.45) !important;
+    background: linear-gradient(180deg, rgba(34,36,46,0.95), rgba(19,20,27,0.98)) !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(255,255,255,0.16) !important;
+    padding: 8px 14px !important;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.5) !important;
   }
   div[data-testid="stTextInput"] input {
     background: transparent !important;
     color: #ffffff !important;
     border: none !important;
     box-shadow: none !important;
+    font-size: 0.98rem !important;
   }
   div[data-testid="stFormSubmitButton"] > button {
     background: linear-gradient(135deg, #d8dcf8 0%, #8e93ba 100%) !important;
@@ -131,8 +169,8 @@ CRYSTAL_CSS = """
     font-weight: 800 !important;
     border: none !important;
     border-radius: 50% !important;
-    width: 42px !important;
-    height: 42px !important;
+    width: 40px !important;
+    height: 40px !important;
     padding: 0 !important;
   }
 </style>
@@ -320,8 +358,9 @@ if st.session_state.current_chat not in st.session_state.chats:
     st.session_state.current_chat = next(iter(st.session_state.chats.keys()), "Chat 1")
 
 avatar = get_avatar_initial(st.session_state.auth, st.session_state.username)
-h1, h2, h3 = st.columns([2.2, 6, 1.4], vertical_alignment="center")
+h1, h2, h3 = st.columns([2.4, 5.8, 1.2], vertical_alignment="center")
 with h1:
+    st.markdown("<div class='nox-newchat-slot'>", unsafe_allow_html=True)
     if st.button("+ New Chat", key="nox_top_new_chat"):
         name = f"Chat {len(st.session_state.chats) + 1}"
         st.session_state.chats[name] = []
@@ -329,13 +368,16 @@ with h1:
         if st.session_state.auth:
             save_user_chats(st.session_state.email, st.session_state.chats)
         st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 with h2:
     conn_label = f"NOX AI • {st.session_state.username}" if st.session_state.auth else "NOX AI • Connected"
     st.markdown(f"<div class='nox-status-pill'>{conn_label}</div>", unsafe_allow_html=True)
 with h3:
-    if st.button(avatar, key="nox_top_avatar", use_container_width=True):
+    st.markdown("<div class='nox-avatar-slot'>", unsafe_allow_html=True)
+    if st.button(avatar, key="nox_top_avatar"):
         st.session_state.show_login = not st.session_state.show_login
         st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 st.markdown("<div class='nox-header-divider'></div>", unsafe_allow_html=True)
 
 if st.session_state.show_login:
@@ -391,21 +433,12 @@ with st.sidebar:
         chat_keys,
         index=chat_keys.index(st.session_state.current_chat),
     )
-    uploaded_img = st.file_uploader("Upload image", type=["png", "jpg", "jpeg", "webp"])
 
 msgs = st.session_state.chats[st.session_state.current_chat]
 
 if not msgs:
     st.markdown(
-        f"""
-        <div class="nox-hero-wrap">
-            {NOX_CRYSTAL_LOGO_SVG}
-            <div class="nox-wordmark">NOX</div>
-            <div class="nox-submark">INTELLIGENT COGNITIVE ASSISTANT</div>
-            <div class="nox-main-title">What can I help you with today?</div>
-            <div class="nox-sub-title">Ask anything, analyze data, or upload an image to discuss</div>
-        </div>
-        """,
+        f"<div class='nox-hero-wrap'>{NOX_CRYSTAL_LOGO_SVG}<div class='nox-wordmark'>NOX</div><div class='nox-submark'>INTELLIGENT COGNITIVE ASSISTANT</div><div class='nox-main-title'>What can I help you with today?</div><div class='nox-sub-title'>Ask anything, analyze data, or upload an image to discuss</div></div>",
         unsafe_allow_html=True,
     )
     c_a, c_b, c_c = st.columns(3)
@@ -425,15 +458,22 @@ else:
     for m in msgs:
         st.chat_message(m["role"]).write(m["content"])
 
-st.markdown("<div style='height:18px;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+
+# مكان موحد لرفع الصور والملفات فوق خانة الكتابة باستخدام إيموجي الصور 🖼️
+with st.expander("🖼️ Upload image or file", expanded=False):
+    uploaded_media = st.file_uploader(
+        "Choose an image or document",
+        type=["png", "jpg", "jpeg", "webp", "pdf", "txt", "csv"],
+        label_visibility="collapsed",
+    )
+
 with st.form("nox_composer_form", clear_on_submit=True):
-    f_left, f_mid, f_right = st.columns([1.2, 8.2, 1.2], vertical_alignment="center")
-    with f_left:
-        st.markdown("<div style='text-align:center;opacity:0.75;'>🖼️ 📎</div>", unsafe_allow_html=True)
+    f_mid, f_right = st.columns([9, 1.2], vertical_alignment="center")
     with f_mid:
         typed_prompt = st.text_input(
             "Message",
-            placeholder="Message NOX or upload an image...",
+            placeholder="Message NOX...",
             label_visibility="collapsed",
         )
     with f_right:
@@ -445,9 +485,12 @@ if not prompt and st.session_state.pending_prompt:
     st.session_state.pending_prompt = ""
     submitted = True
 
-if submitted and prompt:
+if submitted and (prompt or uploaded_media is not None):
+    if not prompt and uploaded_media is not None:
+        prompt = f"Analyze attached file: {uploaded_media.name}"
     lang = detect_language(prompt, st.session_state.lang)
-    msgs.append({"role": "user", "content": prompt})
+    display_content = f"🖼️ `{uploaded_media.name}`\n\n{prompt}" if uploaded_media is not None else prompt
+    msgs.append({"role": "user", "content": display_content})
 
     reply = (
         solve_with_steps(prompt, lang)
