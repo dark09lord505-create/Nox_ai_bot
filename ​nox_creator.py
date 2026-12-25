@@ -1,9 +1,9 @@
 import random
 
 CREATOR_NAME = {
-    "ar": "لوردز دورك أو عبد الحميد",
-    "en": "Lords Dark / Abdulhamid",
-    "am": "ሎርድስ ዳርክ / አብዱልሃሚድ",
+    "ar": "لوردز دورك أو عبد الحميد و ماهر",
+    "en": "Lords Dark / Abdulhamid and mahir",
+    "am": "ሎርድስ ዳርክ / አብዱልሃሚድ እና ማሂር,
 }
 
 CREATOR_KEYWORDS = [
