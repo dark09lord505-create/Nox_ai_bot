@@ -27,204 +27,184 @@ st.set_page_config(
 )
 
 NOX_CRYSTAL_LOGO_SVG = """
-<svg viewBox="0 0 180 140" width="128" height="100" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="noxMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="45%" stop-color="#c9cbe8"/>
-      <stop offset="100%" stop-color="#7c7fa8"/>
-    </linearGradient>
-    <filter id="noxGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-  <g filter="url(#noxGlow)">
-    <polygon points="56,22 76,22 118,86 118,22 134,22 134,116 114,116 72,52 72,116 56,116"
-             fill="url(#noxMetal)" stroke="#eef0ff" stroke-width="1.5"/>
-    <ellipse cx="94" cy="70" rx="64" ry="20" transform="rotate(-24 94 70)"
-             fill="none" stroke="url(#noxMetal)" stroke-width="3.2" opacity="0.9"/>
+<svg viewBox="0 0 120 120" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="#9ea3b0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="60" cy="60" r="38" stroke-dasharray="165 75" transform="rotate(-35 60 60)"/>
+    <path d="M44 76 L44 44 L76 76 L76 44" stroke="#b5bac7" stroke-width="7"/>
+    <line x1="22" y1="98" x2="98" y2="22" stroke="#d0d4de" stroke-width="4.5"/>
   </g>
 </svg>
 """
 
 CRYSTAL_CSS = """
 <style>
+  /* خلفية سوداء هادئة وبسيطة مثل Grok */
   .stApp {
-    background: radial-gradient(circle at 50% 24%, #252631 0%, #121319 52%, #0b0c10 100%) !important;
+    background-color: #000000 !important;
     color: #f4f5f8 !important;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
   #MainMenu, footer { visibility: hidden; }
   section[data-testid="stSidebar"] {
-    background-color: #0e0f14 !important;
-    border-right: 1px solid rgba(255,255,255,0.08) !important;
+    background-color: #0a0a0c !important;
+    border-right: 1px solid #1f1f24 !important;
+  }
+  /* شريط تثبيت التطبيق العلوي مثل Jano Market */
+  .nox-install-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #141418;
+    border: 1px solid #2a2a32;
+    border-radius: 14px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: #e4e4e7;
+  }
+  .nox-install-badge {
+    background: #e4e4e7;
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 999px;
   }
   .nox-header-divider {
-    border-bottom: 1px solid rgba(255,255,255,0.12);
+    border-bottom: 1px solid #1c1c21;
     margin: 6px 0 18px 0;
   }
   .nox-status-pill {
     text-align: center;
-    color: rgba(244,245,248,0.72);
+    color: #a1a1aa;
     font-size: 0.9rem;
+    font-weight: 600;
     padding-top: 8px;
   }
-  .nox-avatar-circle {
-    width: 42px; height: 42px; border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #3a3c4d, #171820);
-    border: 1.5px solid rgba(220,224,255,0.55);
-    box-shadow: 0 0 14px rgba(190,196,255,0.22);
-    color: #ffffff; font-weight: 700; font-size: 1rem;
-    display: flex; align-items: center; justify-content: center;
-    margin-left: auto;
-  }
-  /* إجبار زر الأفاتار العلوي على أن يكون دائرياً حقيقياً في مكانه */
-  button[data-testid="stBaseButton-secondary"][aria-label],
   .nox-avatar-slot div.stButton > button {
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
     border-radius: 999px !important;
     padding: 0 !important;
     margin-left: auto !important;
-    background: radial-gradient(circle at 30% 30%, #3b3d4f, #16171f) !important;
-    border: 1.5px solid rgba(225, 228, 255, 0.55) !important;
-    box-shadow: 0 0 16px rgba(190, 196, 255, 0.22) !important;
+    background: #18181b !important;
+    border: 1px solid #2e2e35 !important;
+    color: #ffffff !important;
     font-weight: 700 !important;
   }
-  /* زر + New Chat واقعي ومتناسق في الشريط العلوي */
   .nox-newchat-slot div.stButton > button {
-    border-radius: 12px !important;
-    padding: 8px 14px !important;
-    font-size: 0.88rem !important;
+    border-radius: 10px !important;
+    padding: 6px 12px !important;
+    font-size: 0.85rem !important;
     font-weight: 600 !important;
-    background: rgba(32, 34, 44, 0.92) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    background: #141418 !important;
+    border: 1px solid #27272a !important;
     white-space: nowrap !important;
   }
   .nox-hero-wrap {
     text-align: center;
-    max-width: 780px;
-    margin: 2.5vh auto 2vh auto;
+    max-width: 680px;
+    margin: 5vh auto 3vh auto;
   }
   .nox-wordmark {
-    font-size: 2.6rem;
-    font-weight: 800;
-    letter-spacing: 8px;
-    margin-top: -6px;
-    background: linear-gradient(180deg, #ffffff 0%, #cfd2f0 55%, #8d91b8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+    margin-top: 10px;
+    color: #e4e4e7;
   }
   .nox-submark {
-    font-size: 0.78rem;
-    letter-spacing: 3px;
-    color: rgba(255,255,255,0.55);
+    font-size: 0.72rem;
+    letter-spacing: 2.5px;
+    color: #71717a;
     text-transform: uppercase;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
   .nox-main-title {
-    font-size: 1.85rem;
-    font-weight: 600;
-    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: #f4f4f5;
     margin-bottom: 6px;
   }
   .nox-sub-title {
-    font-size: 0.98rem;
-    color: rgba(255,255,255,0.62);
-    margin-bottom: 26px;
+    font-size: 0.92rem;
+    color: #71717a;
+    margin-bottom: 24px;
   }
   div.stButton > button {
-    background: linear-gradient(180deg, rgba(44,46,58,0.88) 0%, rgba(24,25,33,0.95) 100%) !important;
-    color: #f3f4f8 !important;
-    border: 1px solid rgba(255,255,255,0.16) !important;
-    border-radius: 14px !important;
-    padding: 10px 16px !important;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
+    background: #141418 !important;
+    color: #e4e4e7 !important;
+    border: 1px solid #27272a !important;
+    border-radius: 12px !important;
+    padding: 8px 14px !important;
+    box-shadow: none !important;
   }
   div.stButton > button:hover {
-    border-color: rgba(215,220,255,0.55) !important;
+    border-color: #52525b !important;
+    background: #1c1c21 !important;
   }
-  /* شريط رفع الصور والملفات الموحد فوق خانة الكتابة */
-  .nox-upload-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 0 auto 8px auto;
-    padding: 4px 10px;
-    border-radius: 14px;
-    background: rgba(24, 25, 33, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-  }
-  /* صندوق إدخال واقعي يشبه التطبيقات الحديثة */
+  /* صندوق إدخال نظيف ومسطح مثل Grok */
   div[data-testid="stForm"] {
-    background: linear-gradient(180deg, rgba(34,36,46,0.95), rgba(19,20,27,0.98)) !important;
-    border-radius: 22px !important;
-    border: 1px solid rgba(255,255,255,0.16) !important;
-    padding: 8px 14px !important;
-    box-shadow: 0 12px 34px rgba(0,0,0,0.5) !important;
+    background: #121215 !important;
+    border-radius: 26px !important;
+    border: 1px solid #27272a !important;
+    padding: 4px 10px !important;
+    box-shadow: none !important;
   }
   div[data-testid="stTextInput"] input {
     background: transparent !important;
     color: #ffffff !important;
     border: none !important;
     box-shadow: none !important;
-    font-size: 0.98rem !important;
+    font-size: 0.96rem !important;
   }
   div[data-testid="stFormSubmitButton"] > button {
-    background: linear-gradient(135deg, #d8dcf8 0%, #8e93ba 100%) !important;
-    color: #101117 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
     font-weight: 800 !important;
     border: none !important;
     border-radius: 50% !important;
-    width: 40px !important;
-    height: 40px !important;
+    width: 36px !important;
+    height: 36px !important;
     padding: 0 !important;
   }
-
-  /* تنسيق المحادثات: الإنسان في اليمين والروبوت في اليسار */
+  /* فقاعات المحادثة النظيفة */
   .nox-msg-row-user {
     display: flex;
     justify-content: flex-end;
     align-items: flex-start;
     gap: 10px;
-    margin: 12px 0;
+    margin: 10px 0;
   }
   .nox-msg-row-bot {
     display: flex;
     justify-content: flex-start;
     align-items: flex-start;
     gap: 10px;
-    margin: 14px 0;
+    margin: 12px 0;
   }
   .nox-avatar-human {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border-radius: 999px;
-    background: linear-gradient(145deg, #2b2e3b, #171922);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #18181b;
+    border: 1px solid #27272a;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
+    font-size: 0.9rem;
     flex-shrink: 0;
   }
   .nox-avatar-bot-n {
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 30px;
     border-radius: 999px;
-    background: linear-gradient(145deg, #ff9d42, #c95b10);
-    border: 1.5px solid rgba(255, 224, 185, 0.75);
-    box-shadow: 0 0 16px rgba(255, 145, 55, 0.35);
-    color: #ffffff;
-    font-weight: 900;
-    font-size: 1.05rem;
-    letter-spacing: 0.5px;
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    color: #e4e4e7;
+    font-weight: 800;
+    font-size: 0.92rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -232,27 +212,25 @@ CRYSTAL_CSS = """
   }
   .nox-bubble-user {
     max-width: 78%;
-    background: linear-gradient(160deg, rgba(44, 47, 62, 0.92), rgba(26, 28, 38, 0.96));
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #1f1f24;
+    border: 1px solid #2c2c33;
     border-radius: 18px 18px 4px 18px;
-    padding: 12px 16px;
-    color: #eef0f7;
-    font-size: 0.98rem;
-    line-height: 1.65;
+    padding: 10px 14px;
+    color: #f4f4f5;
+    font-size: 0.96rem;
+    line-height: 1.6;
     text-align: right;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   }
   .nox-bubble-bot {
-    max-width: 82%;
-    background: linear-gradient(155deg, rgba(35, 34, 48, 0.95), rgba(17, 18, 26, 0.98));
-    border: 1px solid rgba(255, 166, 92, 0.35);
+    max-width: 84%;
+    background: #0c0c0e;
+    border: 1px solid #1f1f24;
     border-radius: 18px 18px 18px 4px;
-    padding: 15px 18px;
-    color: #ffffff;
-    font-size: 1.02rem;
-    line-height: 1.75;
+    padding: 12px 16px;
+    color: #e4e4e7;
+    font-size: 0.98rem;
+    line-height: 1.7;
     text-align: left;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 0 18px rgba(255, 150, 60, 0.08);
   }
 </style>
 """
@@ -556,12 +534,24 @@ for key, default in {
     "auto_tts": False,
     "tts_audio_idx": None,
     "live_stream": False,
+    "show_uploader": False,
 }.items():
     if key not in st.session_state:
         st.session_state[key] = default
 
 if st.session_state.current_chat not in st.session_state.chats:
     st.session_state.current_chat = next(iter(st.session_state.chats.keys()), "Chat 1")
+
+# شريط علوي يشبه Jano Market لتثبيت التطبيق على الهاتف
+st.markdown(
+    """
+    <div class='nox-install-banner'>
+      <span><b>NOX AI App</b> • Add to Home Screen (⋮ → Add to Home screen)</span>
+      <span class='nox-install-badge'>⬇ Install</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 avatar = get_avatar_initial(st.session_state.auth, st.session_state.username)
 h1, h2, h3 = st.columns([2.4, 5.8, 1.2], vertical_alignment="center")
@@ -654,6 +644,32 @@ with st.sidebar:
         value=st.session_state.live_stream,
         help="Stream Gemini replies live and auto-speak when enabled.",
     )
+    st.divider()
+    with st.expander("📝 Exam Generator (مولّد الامتحانات)", expanded=False):
+        exam_topic = st.text_input("Topic / Subject (المادة أو الموضوع)", placeholder="e.g., Physics, Algebra, History", key="nox_exam_topic")
+        exam_level = st.selectbox("Level (المستوى)", ["Easy", "Medium", "Hard"], index=1, key="nox_exam_level")
+        exam_count = st.slider("Number of Questions (عدد الأسئلة)", 3, 15, 5, key="nox_exam_count")
+        exam_type = st.selectbox(
+            "Type (نوع الأسئلة)",
+            ["Multiple Choice (اختيار من متعدد)", "True / False (صح أو خطأ)", "Mixed (مختلط)"],
+            key="nox_exam_type",
+        )
+        if st.button("Generate Exam 🚀", use_container_width=True, key="nox_gen_exam_btn"):
+            if exam_topic.strip():
+                lang_note = (
+                    "in Arabic" if st.session_state.lang == "العربية"
+                    else "in Amharic" if st.session_state.lang == "አማርኛ"
+                    else "in English" if st.session_state.lang == "English"
+                    else "matching the language of the topic"
+                )
+                st.session_state.pending_prompt = (
+                    f"Create a well-structured {exam_level} level exam {lang_note} about '{exam_topic.strip()}'. "
+                    f"Include exactly {exam_count} questions of type: {exam_type}. "
+                    "Number each question clearly, leave space between them, and provide a complete Answer Key with brief explanations at the very end."
+                )
+                st.rerun()
+            else:
+                st.warning("Please enter a topic first.")
 
 msgs = st.session_state.chats[st.session_state.current_chat]
 
@@ -707,23 +723,30 @@ else:
                     st.caption("⚠️ Voice synthesis unavailable for this message.")
 
 uploaded_media = None
-with st.expander("🖼️ Upload image or file", expanded=False):
+if st.session_state.show_uploader:
     uploaded_media = st.file_uploader(
-        "Attach an image or text file",
+        "Attach image or file",
         type=["png", "jpg", "jpeg", "webp", "txt", "md", "py", "json", "csv"],
         key="nox_media_uploader",
+        label_visibility="collapsed",
     )
 
-with st.form("nox_composer_form", clear_on_submit=True):
-    f_mid, f_right = st.columns([9, 1.2], vertical_alignment="center")
-    with f_mid:
-        typed_prompt = st.text_input(
-            "Message",
-            placeholder="Message NOX...",
-            label_visibility="collapsed",
-        )
-    with f_right:
-        submitted = st.form_submit_button("➤")
+col_plus, col_form = st.columns([1, 9.2], vertical_alignment="center")
+with col_plus:
+    if st.button("＋", key="nox_plus_attach_btn", help="Attach image or file"):
+        st.session_state.show_uploader = not st.session_state.show_uploader
+        st.rerun()
+with col_form:
+    with st.form("nox_composer_form", clear_on_submit=True):
+        f_mid, f_right = st.columns([9, 1.2], vertical_alignment="center")
+        with f_mid:
+            typed_prompt = st.text_input(
+                "Message",
+                placeholder="Ask NOX anything...",
+                label_visibility="collapsed",
+            )
+        with f_right:
+            submitted = st.form_submit_button("↑")
 
 prompt = typed_prompt.strip() if typed_prompt else ""
 if not prompt and st.session_state.pending_prompt:
