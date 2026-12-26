@@ -42,6 +42,171 @@ CRYSTAL_CSS = """
     background-color: #000000 !important;
     color: #f4f5f8 !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden !important;
+  }
+  .block-container {
+    max-width: 100% !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-top: 10px !important;
+  }
+  #MainMenu, footer { visibility: hidden; }
+  section[data-testid="stSidebar"] {
+    background-color: #0a0a0c !important;
+    border-right: 1px solid #1f1f24 !important;
+  }
+  /* إبقاء الأعمدة في سطر واحد داخل حدود الهاتف */
+  div[data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  div[data-testid="column"] {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  /* شريط تثبيت التطبيق العلوي مثل Jano Market */
+  .nox-install-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #141418;
+    border: 1px solid #2a2a32;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 0.78rem;
+    color: #e4e4e7;
+    gap: 8px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .nox-install-badge {
+    background: #e4e4e7;
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.74rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .nox-header-divider {
+    border-bottom: 1px solid #1c1c21;
+    margin: 6px 0 14px 0;
+  }
+  .nox-status-pill {
+    text-align: center;
+    color: #a1a1aa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nox-avatar-slot div.stButton > button {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    border-radius: 999px !important;
+    padding: 0 !important;
+    margin-left: auto !important;
+    background: #18181b !important;
+    border: 1px solid #2e2e35 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+  .nox-newchat-slot div.stButton > button {
+    border-radius: 10px !important;
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    background: #141418 !important;
+    border: 1px solid #27272a !important;
+    white-space: nowrap !important;
+    width: auto !important;
+  }
+  .nox-hero-wrap {
+    text-align: center;
+    max-width: 680px;
+    margin: 4vh auto 2vh auto;
+  }
+  .nox-wordmark {
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+    margin-top: 8px;
+    color: #e4e4e7;
+  }
+  .nox-submark {
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    color: #71717a;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .nox-main-title {
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: #f4f4f5;
+    margin-bottom: 4px;
+  }
+  .nox-sub-title {
+    font-size: 0.85rem;
+    color: #71717a;
+    margin-bottom: 18px;
+  }
+  div.stButton > button {
+    background: #141418 !important;
+    color: #e4e4e7 !important;
+    border: 1px solid #27272a !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    box-shadow: none !important;
+    max-width: 100% !important;
+  }
+  div.stButton > button:hover {
+    border-color: #52525b !important;
+    background: #1c1c21 !important;
+  }
+  /* صندوق إدخال نظيف ومسطح مثل Grok */
+  div[data-testid="stForm"] {
+    background: #121215 !important;
+    border-radius: 26px !important;
+    border: 1px solid #27272a !important;
+    padding: 2px 8px !important;
+    box-shadow: none !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  div[data-testid="stTextInput"] {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  div[data-testid="stTextInput"] input {
+    background: transparent !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 0.92rem !important;
+    width: 100% !important;
+  }
+  div[data-testid="stFormSubmitButton"] > button {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    padding: 0 !important;
+    margin-left: auto !important;
   }
   #MainMenu, footer { visibility: hidden; }
   section[data-testid="stSidebar"] {
@@ -492,7 +657,7 @@ st.markdown(
 )
 
 avatar = get_avatar_initial(st.session_state.auth, st.session_state.username)
-h1, h2, h3 = st.columns([2.8, 5.4, 1.4], vertical_alignment="center")
+h1, h2, h3 = st.columns([2.4, 5.8, 1.8], vertical_alignment="center")
 with h1:
     st.markdown("<div class='nox-newchat-slot'>", unsafe_allow_html=True)
     if st.button("+ New", key="nox_top_new_chat"):
@@ -649,14 +814,14 @@ if st.session_state.show_uploader:
         label_visibility="collapsed",
     )
 
-col_plus, col_form = st.columns([1.3, 8.7], vertical_alignment="center")
+col_plus, col_form = st.columns([1.4, 8.6], vertical_alignment="center")
 with col_plus:
     if st.button("＋", key="nox_plus_attach_btn"):
         st.session_state.show_uploader = not st.session_state.show_uploader
         st.rerun()
 with col_form:
     with st.form("nox_composer_form", clear_on_submit=True):
-        f_mid, f_right = st.columns([8.2, 1.8], vertical_alignment="center")
+        f_mid, f_right = st.columns([8.0, 2.0], vertical_alignment="center")
         with f_mid:
             typed_prompt = st.text_input(
                 "Message",
