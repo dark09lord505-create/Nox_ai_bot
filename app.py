@@ -23,11 +23,11 @@ st.set_page_config(
     page_title="NOX AI",
     page_icon="✨",
     layout="wide",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="collapsed",
 )
 
 NOX_CRYSTAL_LOGO_SVG = """
-<svg viewBox="0 0 120 120" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 120 120" width="76" height="76" xmlns="http://www.w3.org/2000/svg">
   <g fill="none" stroke="#9ea3b0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="60" cy="60" r="38" stroke-dasharray="165 75" transform="rotate(-35 60 60)"/>
     <path d="M44 76 L44 44 L76 76 L76 44" stroke="#b5bac7" stroke-width="7"/>
@@ -38,7 +38,6 @@ NOX_CRYSTAL_LOGO_SVG = """
 
 CRYSTAL_CSS = """
 <style>
-  /* خلفية سوداء هادئة وبسيطة مثل Grok */
   .stApp {
     background-color: #000000 !important;
     color: #f4f5f8 !important;
@@ -49,6 +48,15 @@ CRYSTAL_CSS = """
     background-color: #0a0a0c !important;
     border-right: 1px solid #1f1f24 !important;
   }
+  /* إبقاء الأعمدة في سطر واحد على الهاتف */
+  div[data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  div[data-testid="column"] {
+    min-width: 0 !important;
+  }
   /* شريط تثبيت التطبيق العلوي مثل Jano Market */
   .nox-install-banner {
     display: flex;
@@ -57,34 +65,38 @@ CRYSTAL_CSS = """
     background: #141418;
     border: 1px solid #2a2a32;
     border-radius: 14px;
-    padding: 8px 14px;
-    margin-bottom: 12px;
-    font-size: 0.85rem;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 0.78rem;
     color: #e4e4e7;
+    gap: 8px;
   }
   .nox-install-badge {
     background: #e4e4e7;
     color: #000000;
     font-weight: 700;
-    font-size: 0.78rem;
-    padding: 4px 12px;
+    font-size: 0.74rem;
+    padding: 4px 10px;
     border-radius: 999px;
+    white-space: nowrap;
   }
   .nox-header-divider {
     border-bottom: 1px solid #1c1c21;
-    margin: 6px 0 18px 0;
+    margin: 6px 0 14px 0;
   }
   .nox-status-pill {
     text-align: center;
     color: #a1a1aa;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    padding-top: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .nox-avatar-slot div.stButton > button {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
     border-radius: 999px !important;
     padding: 0 !important;
     margin-left: auto !important;
@@ -95,8 +107,8 @@ CRYSTAL_CSS = """
   }
   .nox-newchat-slot div.stButton > button {
     border-radius: 10px !important;
-    padding: 6px 12px !important;
-    font-size: 0.85rem !important;
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
     font-weight: 600 !important;
     background: #141418 !important;
     border: 1px solid #27272a !important;
@@ -105,39 +117,39 @@ CRYSTAL_CSS = """
   .nox-hero-wrap {
     text-align: center;
     max-width: 680px;
-    margin: 5vh auto 3vh auto;
+    margin: 4vh auto 2vh auto;
   }
   .nox-wordmark {
-    font-size: 2.1rem;
+    font-size: 1.9rem;
     font-weight: 700;
     letter-spacing: 6px;
-    margin-top: 10px;
+    margin-top: 8px;
     color: #e4e4e7;
   }
   .nox-submark {
-    font-size: 0.72rem;
-    letter-spacing: 2.5px;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
     color: #71717a;
     text-transform: uppercase;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
   .nox-main-title {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     font-weight: 500;
     color: #f4f4f5;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .nox-sub-title {
-    font-size: 0.92rem;
+    font-size: 0.85rem;
     color: #71717a;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
   }
   div.stButton > button {
     background: #141418 !important;
     color: #e4e4e7 !important;
     border: 1px solid #27272a !important;
     border-radius: 12px !important;
-    padding: 8px 14px !important;
+    padding: 8px 12px !important;
     box-shadow: none !important;
   }
   div.stButton > button:hover {
@@ -149,7 +161,7 @@ CRYSTAL_CSS = """
     background: #121215 !important;
     border-radius: 26px !important;
     border: 1px solid #27272a !important;
-    padding: 4px 10px !important;
+    padding: 2px 6px !important;
     box-shadow: none !important;
   }
   div[data-testid="stTextInput"] input {
@@ -157,7 +169,7 @@ CRYSTAL_CSS = """
     color: #ffffff !important;
     border: none !important;
     box-shadow: none !important;
-    font-size: 0.96rem !important;
+    font-size: 0.92rem !important;
   }
   div[data-testid="stFormSubmitButton"] > button {
     background: #ffffff !important;
@@ -165,80 +177,64 @@ CRYSTAL_CSS = """
     font-weight: 800 !important;
     border: none !important;
     border-radius: 50% !important;
-    width: 36px !important;
-    height: 36px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
     padding: 0 !important;
   }
-  /* فقاعات المحادثة النظيفة */
   .nox-msg-row-user {
     display: flex;
     justify-content: flex-end;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
     margin: 10px 0;
   }
   .nox-msg-row-bot {
     display: flex;
     justify-content: flex-start;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
     margin: 12px 0;
   }
-  .nox-avatar-human {
-    width: 30px;
-    height: 30px;
+  .nox-avatar-human, .nox-avatar-bot-n {
+    width: 28px;
+    height: 28px;
     border-radius: 999px;
     background: #18181b;
     border: 1px solid #27272a;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     flex-shrink: 0;
-  }
-  .nox-avatar-bot-n {
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    background: #18181b;
-    border: 1px solid #3f3f46;
     color: #e4e4e7;
     font-weight: 800;
-    font-size: 0.92rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
   }
   .nox-bubble-user {
-    max-width: 78%;
+    max-width: 82%;
     background: #1f1f24;
     border: 1px solid #2c2c33;
     border-radius: 18px 18px 4px 18px;
     padding: 10px 14px;
     color: #f4f4f5;
-    font-size: 0.96rem;
-    line-height: 1.6;
+    font-size: 0.94rem;
+    line-height: 1.55;
     text-align: right;
   }
   .nox-bubble-bot {
-    max-width: 84%;
+    max-width: 86%;
     background: #0c0c0e;
     border: 1px solid #1f1f24;
     border-radius: 18px 18px 18px 4px;
-    padding: 12px 16px;
+    padding: 12px 14px;
     color: #e4e4e7;
-    font-size: 0.98rem;
-    line-height: 1.7;
+    font-size: 0.95rem;
+    line-height: 1.65;
     text-align: left;
   }
 </style>
 """
 st.markdown(CRYSTAL_CSS, unsafe_allow_html=True)
-
-if os.path.exists("style.css"):
-    with open("style.css", "r", encoding="utf-8") as f:
-        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 SUPPORTED_LANGUAGES = ["Auto", "العربية", "English", "አማርኛ"]
 DB_FILE = "nox_store.json"
@@ -359,7 +355,6 @@ def solve_with_steps(prompt: str, lang: str = "ar") -> str | None:
                 i = 0
             else:
                 i += 1
-
         i = 0
         while i < len(tokens):
             if tokens[i] in ("+", "-"):
@@ -371,7 +366,6 @@ def solve_with_steps(prompt: str, lang: str = "ar") -> str | None:
                 i = 0
             else:
                 i += 1
-
         final_val = tokens[0]
         labels = {
             "ar": f"🧮 **الحل بالخطوات:**\n" + "\n".join(steps) + f"\n✅ **الناتج:** `{final_val}`",
@@ -383,27 +377,24 @@ def solve_with_steps(prompt: str, lang: str = "ar") -> str | None:
         return None
 
 
-def get_creator_reply(prompt: str, lang: str = "ar") -> str | None:
+def get_developer_reply(prompt: str, lang: str = "ar") -> str | None:
     q = (prompt or "").strip().lower()
     keywords = [
         "من صنعك", "مين صنعك", "من برمجك", "من طورك", "كيف صنعت", "عرف عن نفسك",
-        "who made you", "who created you", "how were you made", "introduce yourself",
-        "ማን ሰራህ", "ማን ፈጠረህ", "እንዴት ተሰራህ", "ራስህን አስተዋውቅ",
+        "who made you", "who created you", "who developed you", "introduce yourself",
+        "ማን ሰራህ", "ማን ፈጠረህ", "ማን አዘጋጀህ", "ራስህን አስተዋውቅ",
     ]
     if not any(k in q for k in keywords):
         return None
     replies = {
-        "ar": ["تم تطويري وصنعي بواسطة لوردز دورك أو عبد الحميد."],
-        "en": ["I was created and developed by Lords Dark / Abdulhamid."],
-        "am": ["እኔን የፈጠረኝ እና የሰራኝ ሎርድስ ዳርክ / አብዱልሃሚድ ነው።"],
+        "ar": ["تم تطويري وبرمجتي بواسطة عبد الحميد، بالتعاون مع ماهر، وبمساعدة جيميناي."],
+        "en": ["I was developed and programmed by Abdulhamid, in collaboration with Maher, with assistance from Gemini."],
+        "am": ["እኔን ያዘጋጀኝ እና ፕሮግራም ያደረገኝ አብዱልሃሚድ ከማህር ጋር በመተባበር እና በGemini እገዛ ነው።"],
     }
     return random.choice(replies.get(lang, replies["en"]))
 
 
-def resolve_gemini_key(user_key: str = "") -> str:
-    """قراءة مفتاح Gemini API من إدخال المستخدم أو st.secrets أو متغير البيئة."""
-    if user_key and user_key.strip():
-        return user_key.strip()
+def resolve_gemini_key() -> str:
     try:
         if "GEMINI_API_KEY" in st.secrets and st.secrets["GEMINI_API_KEY"]:
             return str(st.secrets["GEMINI_API_KEY"]).strip()
@@ -412,22 +403,20 @@ def resolve_gemini_key(user_key: str = "") -> str:
     return os.environ.get("GEMINI_API_KEY", "").strip()
 
 
-def generate_gemini_reply(prompt: str, lang: str, uploaded_media=None, user_key: str = "") -> str | None:
-    """استدعاء Gemini API للرد الذكي وتحليل الصور."""
-    api_key = resolve_gemini_key(user_key)
+def generate_gemini_reply(prompt: str, lang: str, uploaded_media=None) -> str | None:
+    api_key = resolve_gemini_key()
     if not api_key or not HAS_GENAI:
         return None
     try:
         genai.configure(api_key=api_key)
-        model_candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
-        resp = None
-        last_exc = None
-        for model_name in model_candidates:
+        for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
                 model = genai.GenerativeModel(
                     model_name=model_name,
                     system_instruction=(
-                        "You are NOX AI, a sharp, elegant cognitive assistant created by Lords Dark / Abdulhamid. "
+                        "You are NOX AI, an intelligent educational assistant programmed by Abdulhamid "
+                        "in collaboration with Maher, with assistance from Gemini. "
+                        "Never use the word 'creator' or 'ፈጣሪ' in Amharic—use 'developer/programmer (አዘጋጅ/ፕሮግራመር)'. "
                         "Reply clearly, concisely, and match the user's language."
                     ),
                 )
@@ -446,26 +435,22 @@ def generate_gemini_reply(prompt: str, lang: str, uploaded_media=None, user_key:
                 resp = model.generate_content(content)
                 if resp and getattr(resp, "text", None):
                     return resp.text
-            except Exception as exc:
-                last_exc = exc
-        if last_exc is not None:
-            return f"⚠️ Gemini API error: `{last_exc}`"
+            except Exception:
+                continue
     except Exception as exc:
-        return f"⚠️ Gemini API error: `{exc}`"
+        return f"⚠️ API error: `{exc}`"
     return None
 
 
 def synthesize_speech(text: str, lang: str = "en") -> bytes | None:
-    """تحويل رد NOX إلى ملف صوتي MP3 عبر gTTS بعد تنظيف الرموز."""
     if not HAS_GTTS or not text:
         return None
     try:
         clean = re.sub(r"```.*?```", "", str(text), flags=re.DOTALL)
         clean = re.sub(r"[`*_#$\\\[\]()]+", " ", clean)
-        clean = re.sub(r"\s+", " ", clean).strip()
+        clean = re.sub(r"\s+", " ", clean).strip()[:650]
         if not clean:
             return None
-        clean = clean[:650]
         detected = detect_language(clean, "Auto") if lang == "Auto" else lang
         tts_lang = detected if detected in ("ar", "en") else "en"
         tts = gTTS(text=clean, lang=tts_lang, slow=False)
@@ -477,50 +462,6 @@ def synthesize_speech(text: str, lang: str = "en") -> bytes | None:
         return None
 
 
-def stream_gemini_reply(prompt: str, lang: str, uploaded_media=None, user_key: str = ""):
-    """مولّد بث مباشر (Streaming) لردود Gemini API."""
-    api_key = resolve_gemini_key(user_key)
-    if not api_key or not HAS_GENAI:
-        return None
-    try:
-        genai.configure(api_key=api_key)
-        model_candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
-        last_exc = None
-        for model_name in model_candidates:
-            try:
-                model = genai.GenerativeModel(
-                    model_name=model_name,
-                    system_instruction=(
-                        "You are NOX AI in Live Stream mode, created by Lords Dark / Abdulhamid. "
-                        "Respond naturally, clearly, and match the user's language."
-                    ),
-                )
-                content = [prompt if prompt else "Analyze the attached file."]
-                if uploaded_media is not None:
-                    mime = (uploaded_media.type or "").lower()
-                    if mime.startswith("image/"):
-                        from PIL import Image
-                        uploaded_media.seek(0)
-                        content.append(Image.open(uploaded_media))
-                    else:
-                        uploaded_media.seek(0)
-                        raw = uploaded_media.read(8000).decode("utf-8", errors="ignore")
-                        if raw.strip():
-                            content.append(f"Attached file ({uploaded_media.name}):\n{raw}")
-                stream = model.generate_content(content, stream=True)
-                for chunk in stream:
-                    piece = getattr(chunk, "text", None)
-                    if piece:
-                        yield piece
-                return
-            except Exception as exc:
-                last_exc = exc
-        if last_exc is not None:
-            yield f"⚠️ Gemini Live error: `{last_exc}`"
-    except Exception as exc:
-        yield f"⚠️ Gemini Live error: `{exc}`"
-
-
 for key, default in {
     "auth": False,
     "email": "",
@@ -530,10 +471,8 @@ for key, default in {
     "lang": "Auto",
     "show_login": False,
     "pending_prompt": "",
-    "gemini_key": "",
     "auto_tts": False,
     "tts_audio_idx": None,
-    "live_stream": False,
     "show_uploader": False,
 }.items():
     if key not in st.session_state:
@@ -542,11 +481,10 @@ for key, default in {
 if st.session_state.current_chat not in st.session_state.chats:
     st.session_state.current_chat = next(iter(st.session_state.chats.keys()), "Chat 1")
 
-# شريط علوي يشبه Jano Market لتثبيت التطبيق على الهاتف
 st.markdown(
     """
     <div class='nox-install-banner'>
-      <span><b>NOX AI App</b> • Add to Home Screen (⋮ → Add to Home screen)</span>
+      <span><b>NOX AI App</b> • Add to Home Screen (⋮)</span>
       <span class='nox-install-badge'>⬇ Install</span>
     </div>
     """,
@@ -554,10 +492,10 @@ st.markdown(
 )
 
 avatar = get_avatar_initial(st.session_state.auth, st.session_state.username)
-h1, h2, h3 = st.columns([2.4, 5.8, 1.2], vertical_alignment="center")
+h1, h2, h3 = st.columns([2.8, 5.4, 1.4], vertical_alignment="center")
 with h1:
     st.markdown("<div class='nox-newchat-slot'>", unsafe_allow_html=True)
-    if st.button("+ New Chat", key="nox_top_new_chat"):
+    if st.button("+ New", key="nox_top_new_chat"):
         name = f"Chat {len(st.session_state.chats) + 1}"
         st.session_state.chats[name] = []
         st.session_state.current_chat = name
@@ -566,7 +504,7 @@ with h1:
         st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
 with h2:
-    conn_label = f"NOX AI • {st.session_state.username}" if st.session_state.auth else "NOX AI • Connected"
+    conn_label = f"NOX • {st.session_state.username}" if st.session_state.auth else "NOX AI"
     st.markdown(f"<div class='nox-status-pill'>{conn_label}</div>", unsafe_allow_html=True)
 with h3:
     st.markdown("<div class='nox-avatar-slot'>", unsafe_allow_html=True)
@@ -629,29 +567,18 @@ with st.sidebar:
         chat_keys,
         index=chat_keys.index(st.session_state.current_chat),
     )
-    st.session_state.gemini_key = st.text_input(
-        "Gemini API Key (optional)",
-        value=st.session_state.gemini_key,
-        type="password",
-        help="Or add GEMINI_API_KEY in Streamlit Cloud Secrets.",
-    )
     st.session_state.auto_tts = st.toggle(
         "Auto Voice Reply (TTS)",
         value=st.session_state.auto_tts,
     )
-    st.session_state.live_stream = st.toggle(
-        "Live Stream Mode (🔴)",
-        value=st.session_state.live_stream,
-        help="Stream Gemini replies live and auto-speak when enabled.",
-    )
     st.divider()
     with st.expander("📝 Exam Generator (مولّد الامتحانات)", expanded=False):
-        exam_topic = st.text_input("Topic / Subject (المادة أو الموضوع)", placeholder="e.g., Physics, Algebra, History", key="nox_exam_topic")
-        exam_level = st.selectbox("Level (المستوى)", ["Easy", "Medium", "Hard"], index=1, key="nox_exam_level")
-        exam_count = st.slider("Number of Questions (عدد الأسئلة)", 3, 15, 5, key="nox_exam_count")
+        exam_topic = st.text_input("Topic / Subject", placeholder="e.g., Physics, Algebra", key="nox_exam_topic")
+        exam_level = st.selectbox("Level", ["Easy", "Medium", "Hard"], index=1, key="nox_exam_level")
+        exam_count = st.slider("Questions", 3, 15, 5, key="nox_exam_count")
         exam_type = st.selectbox(
-            "Type (نوع الأسئلة)",
-            ["Multiple Choice (اختيار من متعدد)", "True / False (صح أو خطأ)", "Mixed (مختلط)"],
+            "Type",
+            ["Multiple Choice", "True / False", "Mixed"],
             key="nox_exam_type",
         )
         if st.button("Generate Exam 🚀", use_container_width=True, key="nox_gen_exam_btn"):
@@ -660,35 +587,30 @@ with st.sidebar:
                     "in Arabic" if st.session_state.lang == "العربية"
                     else "in Amharic" if st.session_state.lang == "አማርኛ"
                     else "in English" if st.session_state.lang == "English"
-                    else "matching the language of the topic"
+                    else "matching the topic language"
                 )
                 st.session_state.pending_prompt = (
-                    f"Create a well-structured {exam_level} level exam {lang_note} about '{exam_topic.strip()}'. "
-                    f"Include exactly {exam_count} questions of type: {exam_type}. "
-                    "Number each question clearly, leave space between them, and provide a complete Answer Key with brief explanations at the very end."
+                    f"Create a {exam_level} level exam {lang_note} about '{exam_topic.strip()}'. "
+                    f"Include {exam_count} questions ({exam_type}), numbered clearly, with an Answer Key and explanations at the end."
                 )
                 st.rerun()
             else:
-                st.warning("Please enter a topic first.")
+                st.warning("Enter a topic first.")
 
 msgs = st.session_state.chats[st.session_state.current_chat]
 
 if not msgs:
     st.markdown(
-        f"<div class='nox-hero-wrap'>{NOX_CRYSTAL_LOGO_SVG}<div class='nox-wordmark'>NOX</div><div class='nox-submark'>INTELLIGENT COGNITIVE ASSISTANT</div><div class='nox-main-title'>What can I help you with today?</div><div class='nox-sub-title'>Ask anything, analyze data, or upload an image to discuss</div></div>",
+        f"<div class='nox-hero-wrap'>{NOX_CRYSTAL_LOGO_SVG}<div class='nox-wordmark'>NOX</div><div class='nox-submark'>INTELLIGENT STUDY ASSISTANT</div><div class='nox-main-title'>What can I help you with?</div><div class='nox-sub-title'>Ask anything, solve math, or generate exams</div></div>",
         unsafe_allow_html=True,
     )
-    c_a, c_b, c_c = st.columns(3)
+    c_a, c_b = st.columns(2)
     with c_a:
-        if st.button("🖼️ Analyze image & visuals", use_container_width=True):
-            st.session_state.pending_prompt = "Analyze this image in detail"
+        if st.button("🖼️ Analyze image", use_container_width=True):
+            st.session_state.show_uploader = True
             st.rerun()
     with c_b:
-        if st.button("💡 Brainstorm & plan ideas", use_container_width=True):
-            st.session_state.pending_prompt = "Brainstorm 3 creative project ideas"
-            st.rerun()
-    with c_c:
-        if st.button("</> Code, math & problem solving", use_container_width=True):
+        if st.button("</> Solve math", use_container_width=True):
             st.session_state.pending_prompt = "25 * 4 + 10"
             st.rerun()
 else:
@@ -710,17 +632,13 @@ else:
                 f"<div class='nox-msg-row-bot'><div class='nox-avatar-bot-n'>N</div><div class='nox-bubble-bot'>{safe_text}</div></div>",
                 unsafe_allow_html=True,
             )
-            col_sp, col_btn = st.columns([1.2, 8.8])
-            with col_btn:
-                if st.button("🔊 Listen", key=f"nox_tts_{st.session_state.current_chat}_{idx}"):
-                    st.session_state.tts_audio_idx = idx
-                    st.rerun()
+            if st.button("🔊 Listen", key=f"nox_tts_{st.session_state.current_chat}_{idx}"):
+                st.session_state.tts_audio_idx = idx
+                st.rerun()
             if st.session_state.tts_audio_idx == idx:
                 audio_bytes = synthesize_speech(m["content"], st.session_state.lang)
                 if audio_bytes:
                     st.audio(audio_bytes, format="audio/mp3")
-                else:
-                    st.caption("⚠️ Voice synthesis unavailable for this message.")
 
 uploaded_media = None
 if st.session_state.show_uploader:
@@ -731,18 +649,18 @@ if st.session_state.show_uploader:
         label_visibility="collapsed",
     )
 
-col_plus, col_form = st.columns([1, 9.2], vertical_alignment="center")
+col_plus, col_form = st.columns([1.3, 8.7], vertical_alignment="center")
 with col_plus:
-    if st.button("＋", key="nox_plus_attach_btn", help="Attach image or file"):
+    if st.button("＋", key="nox_plus_attach_btn"):
         st.session_state.show_uploader = not st.session_state.show_uploader
         st.rerun()
 with col_form:
     with st.form("nox_composer_form", clear_on_submit=True):
-        f_mid, f_right = st.columns([9, 1.2], vertical_alignment="center")
+        f_mid, f_right = st.columns([8.2, 1.8], vertical_alignment="center")
         with f_mid:
             typed_prompt = st.text_input(
                 "Message",
-                placeholder="Ask NOX anything...",
+                placeholder="Ask NOX...",
                 label_visibility="collapsed",
             )
         with f_right:
@@ -761,27 +679,16 @@ if submitted and (prompt or uploaded_media is not None):
     display_content = f"🖼️ `{uploaded_media.name}`\n\n{prompt}" if uploaded_media is not None else prompt
     msgs.append({"role": "user", "content": display_content})
 
-    math_reply = solve_with_steps(prompt, lang)
-    creator_reply = get_creator_reply(prompt, lang)
-
-    if math_reply or creator_reply:
-        reply = math_reply or creator_reply
-    elif st.session_state.live_stream and resolve_gemini_key(st.session_state.gemini_key) and HAS_GENAI:
-        st.markdown(
-            "<div class='nox-msg-row-bot'><div class='nox-avatar-bot-n'>N</div><div class='nox-bubble-bot'>🔴 <b>Live Stream</b></div></div>",
-            unsafe_allow_html=True,
-        )
-        reply = st.write_stream(stream_gemini_reply(prompt, lang, uploaded_media, st.session_state.gemini_key))
-        reply = str(reply or "").strip() or "⚠️ Empty live stream response."
-    else:
-        reply = (
-            generate_gemini_reply(prompt, lang, uploaded_media, st.session_state.gemini_key)
-            or {
-                "ar": f"تم استلام طلبك: «{prompt}». أضف GEMINI_API_KEY في Secrets لتفعيل التحليل الكامل والصور.",
-                "en": f"Received: “{prompt}”. Add GEMINI_API_KEY in Secrets for full AI & Vision.",
-                "am": f"ጥያቄዎ ደርሶኛል፦ «{prompt}»።",
-            }.get(lang, f"Received: {prompt}")
-        )
+    reply = (
+        solve_with_steps(prompt, lang)
+        or get_developer_reply(prompt, lang)
+        or generate_gemini_reply(prompt, lang, uploaded_media)
+        or {
+            "ar": f"تم استلام طلبك: «{prompt}». تأكد من إضافة GEMINI_API_KEY في Secrets.",
+            "en": f"Received: “{prompt}”. Make sure GEMINI_API_KEY is set in Secrets.",
+            "am": f"ጥያቄዎ ደርሶኛል፦ «{prompt}»።",
+        }.get(lang, f"Received: {prompt}")
+    )
 
     msgs.append({"role": "assistant", "content": reply})
     if st.session_state.auto_tts:
